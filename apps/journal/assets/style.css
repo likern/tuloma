@@ -134,6 +134,38 @@ math { font-family: "Latin Modern Math", math; font-weight: 400; }
 .math-display math[display="block"] { min-width: max-content; }
 .equation math[display="block"] { font-size: clamp(1rem, 4.5vw, 1.42rem); padding-block: .15em; }
 .eqno { padding-right: 4px; color: var(--muted); font: .94rem var(--serif); }
+.permalink { color: var(--muted); text-decoration: underline dotted; text-underline-offset: .2em; }
+.para-link { display: inline-block; min-width: 1.5rem; min-height: 1.5rem; text-align: center; font: .9em/1.5 var(--sans); text-decoration: none; }
+.article-link-help { display: flex; flex-wrap: wrap; gap: .3em .8em; margin-top: .8em; color: var(--muted); font: .94rem/1.4 var(--sans); }
+.passage:target, .equation:target { outline: 2px solid var(--accent); outline-offset: 4px; }
+.reading-backlinks { grid-column: 1 / -1; display: flex; gap: .2em .65em; flex-wrap: wrap; align-items: baseline; margin: .4em 0 .9em; font: .94rem/1.45 var(--sans); }
+.reading-backlinks span { color: var(--muted); }
+.equation > .reading-backlinks { margin-bottom: 0; }
+.permalink-status:not(:empty) { position: fixed; z-index: 3; inset: auto 1rem 1rem; margin: auto; width: fit-content; max-width: calc(100% - 2rem); padding: .55rem .9rem; background: var(--ink); color: white; font: 1rem/1.4 var(--sans); pointer-events: none; }
+.permalink-status:empty { margin: 0; }
+.dot-widget { margin-top: 1.25rem; padding: clamp(.7rem, 2vw, 1.2rem); border: 1px solid var(--line); background: var(--panel); font: 1rem/1.45 var(--sans); }
+.dot-plots, .dot-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem 1.25rem; }
+.dot-plots figure { min-width: 0; margin: 0; }
+.dot-plots figcaption { font: 700 1rem/1.35 var(--sans); color: var(--ink); }
+.dot-plots svg { display: block; width: 100%; height: auto; }
+.dot-plots svg text { fill: var(--ink); font: 15px var(--sans); }
+.dot-plots svg path:not(marker path), .dot-plots polyline { fill: none; }
+.dot-grid, .dot-axis, .dot-angle { stroke-width: 1.2; }
+.dot-grid { stroke: var(--line); }
+.dot-axis, .dot-angle { stroke: var(--muted); }
+.dot-vector-b { stroke: var(--endpoint); stroke-width: 2.8; vector-effect: non-scaling-stroke; }
+.dot-vector-a { stroke: var(--ink); stroke-width: 2.5; }
+.dot-drop { stroke: var(--target); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.dot-span { stroke: var(--target); stroke-width: 2.5; }
+.dot-controls { border-top: 1px solid var(--line); padding-top: .8rem; margin-top: .7rem; }
+.dot-controls label { display: block; }
+.dot-controls output { float: right; font-variant-numeric: tabular-nums; }
+.dot-controls input { display: block; width: 100%; min-height: 32px; margin: .1rem 0; accent-color: var(--endpoint); }
+.dot-widget .dot-result { margin: .6rem 0 0; font-variant-numeric: tabular-nums; }
+.geometry-answer { margin: .65rem 0 1.4rem; padding: .75rem 1rem; border-left: 2px solid var(--endpoint); background: var(--soft); }
+.geometry-answer summary { cursor: pointer; font-family: var(--sans); }
+.geometry-answer[open] summary { margin-bottom: .5rem; }
+.geometry-answer p:last-child { margin-bottom: 0; }
 .reading-route { margin: 1.3rem 0; padding: .85rem 1rem; background: var(--soft); font-size: .97rem; }
 .reading-route p:last-child { margin-bottom: 0; }
 .numbered-figure, .numbered-table { margin-block: 1.5rem; scroll-margin-top: 1.5rem; }

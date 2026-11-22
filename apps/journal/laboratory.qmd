@@ -2,6 +2,7 @@
 title: "Линия визирования"
 description: "Изменяйте положения наблюдателя и цели, высоты вершин и шаг выборки."
 is-lab: true
+los-widget: true
 ---
 
 {{< include includes/_experiment.md >}}

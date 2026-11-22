@@ -1,5 +1,30 @@
 -- Number article equations, figures and tables and resolve grammatical links.
 -- Uses native Pandoc nodes so MathML and the standalone Pandoc build agree.
+local function permalink(id, text, subject, class)
+  local title = "Постоянная ссылка на " .. subject
+  return pandoc.Link({pandoc.Str(text)}, "#" .. id, title,
+    pandoc.Attr("", {"permalink", class}, {["aria-label"] = title}))
+end
+
+-- Named passages and equations are destinations and may cite other articles.
+-- The build resolves backlinks after all pages have acquired their final names.
+local function reading_target(div, label)
+  local id = div.identifier
+  if not id:match("^[a-z][a-z0-9-]*$") then
+    error("Для постоянной ссылки нужен явный идентификатор: " .. id)
+  end
+  div.attributes["label"] = nil
+  div = div:walk({Link = function(link)
+    if link.classes:includes("reading-link") then
+      link.attributes["data-source-id"] = id
+      link.attributes["data-source-label"] = label
+      return link
+    end
+  end})
+  div.content:insert(pandoc.RawBlock("html", "<!--reading-backlinks:" .. id .. "-->"))
+  return div
+end
+
 function Pandoc(doc)
   local references = {}
   local counts = {equation=0, figure=0, table=0}
@@ -13,6 +38,16 @@ function Pandoc(doc)
       references[div.identifier] = {number=div.attributes["data-algorithm-number"], kind="algorithm"}
       return div
     end
+    if div.classes:includes("passage") then
+      local label = div.attributes["label"]
+      if not label or #div.content ~= 1 or div.content[1].tag ~= "Para" then
+        error("Именованному абзацу нужны один абзац текста и подпись label: " .. div.identifier)
+      end
+      local content = div.content[1].content
+      content:insert(pandoc.Space())
+      content:insert(permalink(div.identifier, "¶", "абзац «" .. label .. "»", "para-link"))
+      return reading_target(div, label)
+    end
     local kind
     if div.classes:includes("equation") then kind="equation"
     elseif div.classes:includes("numbered-figure") then kind="figure"
@@ -23,7 +58,9 @@ function Pandoc(doc)
     local number = counts[kind]
     references[div.identifier] = {number=number, kind=kind}
     if kind == "equation" then
-      div.content:insert(pandoc.Plain({pandoc.Span({pandoc.Str("("..number..")")}, pandoc.Attr("", {"eqno"}))}))
+      local label = div.attributes["label"] or ("Формула (" .. number .. ")")
+      div.content:insert(pandoc.Plain({permalink(div.identifier, "(" .. number .. ")", "формулу (" .. number .. ")", "eqno")}))
+      return reading_target(div, label)
     else
       local prefix = kind == "figure" and "Рисунок " or "Таблица "
       local caption = pandoc.List({pandoc.Strong({pandoc.Str(prefix..number..".")}),pandoc.Space()})
