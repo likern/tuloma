@@ -10,14 +10,33 @@ function announce(message) {
 
 function revealPassage() {
   const target = document.getElementById(location.hash.slice(1));
-  const fold = target?.closest('details');
-  if (fold && !fold.open) {
-    fold.open = true;
-    target.scrollIntoView();
+  if (!target?.matches('.passage, .equation, #article-start')) return;
+  const fold = target.closest('details');
+  if (fold) fold.open = true;
+
+  // The LOS plots and web fonts can resize earlier paragraphs after the
+  // browser has followed the fragment. Stop following as soon as the reader acts.
+  const controller = new AbortController();
+  const { signal } = controller;
+  function align() {
+    if (signal.aborted) return;
+    const top = target.getBoundingClientRect().top;
+    if (top < 8 || top > 64) target.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(align) : null;
+  observer?.observe(document.querySelector('.article-content'));
+  function stop() {
+    observer?.disconnect();
+    controller.abort();
+  }
+  for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide']) {
+    window.addEventListener(event, stop, { once: true, passive: true, signal });
+  }
+  document.fonts?.ready.then(align);
+  requestAnimationFrame(align);
 }
 window.addEventListener('hashchange', revealPassage);
-revealPassage();
+if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') revealPassage();
 
 for (const link of document.querySelectorAll('a.permalink')) {
   if (navigator.clipboard?.writeText) {
