@@ -17,11 +17,11 @@
 </colgroup>
 <thead>
 <tr class="header">
-<th data-quarto-table-cell-role="th" scope="col">xᵢ, м</th>
-<th data-quarto-table-cell-role="th" scope="col">zᵢ, м</th>
-<th data-quarto-table-cell-role="th" scope="col">tᵢ</th>
-<th data-quarto-table-cell-role="th" scope="col">z_AB, м</th>
-<th data-quarto-table-cell-role="th" scope="col">dᵢ, м</th>
+<th scope="col">xᵢ, м</th>
+<th scope="col">zᵢ, м</th>
+<th scope="col">tᵢ</th>
+<th scope="col">z_AB, м</th>
+<th scope="col">dᵢ, м</th>
 </tr>
 </thead>
 <tbody id="trace-rows"></tbody>
