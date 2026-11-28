@@ -1,0 +1,5 @@
+<widget><div class="lesson-widget" id="line-demo">
+<div class="lesson-canvas"><img src="assets/figures/interpolation.svg" alt="Отрезок от A=(10,4) до B=(30,12); его середина — (20,8)."/><svg id="line-demo-svg" role="img" aria-label="Положение точки на отрезке"/></div>
+<label for="line-t">Доля пути t <output id="line-t-value">0,5</output></label><input id="line-t" type="range" min="0" max="100" value="50" disabled="disabled"/>
+<p class="lesson-readout" id="line-point" role="status">x = 20 м; z = 8 м.</p>
+</div></widget>

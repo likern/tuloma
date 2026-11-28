@@ -5,7 +5,7 @@
 
 | Каталог | Ответственность |
 | --- | --- |
-| `apps/journal/` | Quarto, статья, интерактивная лаборатория, SVG/JS и ресурсы |
+| `apps/journal/` | Рукописи Typst, HTML/PDF-шаблон журнала, лаборатория и ресурсы |
 | `tools/journal/` | Сборка журнала и генераторы иллюстраций/айдентики |
 | `crates/tuloma-los/` | Независимый Rust-контракт LOS 1.5D; точки ручной реализации алгоритмов |
 | `packages/tuloma/` | PyO3/NumPy bindings и Python API `from tuloma import los` |
@@ -52,22 +52,29 @@ scene.height(0.5)  # NotImplementedError until implemented in Rust
 
 ## Журнал
 
+Обе статьи редактируются в `apps/journal/articles/*.typ`. Для локальной сборки
+установите Typst CLI **0.15.1** и Python **3.12**. Команды выполняются из корня
+репозитория. [Готовые бинарники Typst для Linux, macOS и Windows](https://github.com/typst/typst/releases/tag/v0.15.1)
+
 ```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r tools/journal/requirements.txt
+typst --version
 ./build.sh
-python -m http.server 8000 --directory dist
+python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Для основной сборки нужен Quarto; сохранён резервный путь через Pandoc.
-Сервер отдаёт статические файлы; вычисления статьи выполняются в Pyodide Worker.
-Существующее эталонное ядро не изменено: при сборке его исходник копируется
-из Python-пакета в скачиваемый `assets/los.py` и используется для иллюстраций.
+Откройте [локальный журнал](http://127.0.0.1:8000/). В начале каждой статьи есть
+ссылки на PDF и рукопись. Для работы над текстом команда `./build.sh --watch`
+сама запускает сервер и обновляет страницу после сохранения. Для получения
+только PDF выполните `./build.sh --pdf-only`. Файлы появятся в
+`dist/pdf/los.pdf` и `dist/pdf/geometry-dot-product.pdf`.
 
-```bash
-python -B -m unittest discover -s packages/tuloma-reference/tests
-```
-
-Подробности статьи, библиографии и айдентики: [apps/journal/README.md](apps/journal/README.md).
+Для публикации скопируйте содержимое `dist/` на статический HTTP(S)-хостинг.
+Первая полная сборка скачивает закреплённую версию Pyodide и NumPy. Следующие
+сборки используют проверенный кэш. Вычисления выполняются в браузере.
+[Инструкция по рукописям, формулам и перекрёстным ссылкам](apps/journal/README.md)
 
 ## Rust в браузере
 

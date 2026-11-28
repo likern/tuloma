@@ -1,8 +1,5 @@
-.quarto/
 __pycache__/
 
-/.quarto/
-**/*.quarto_ipynb
 .venv/
 .venv-wasm/
 target/

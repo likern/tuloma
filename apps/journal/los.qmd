@@ -1,9 +1,0 @@
----
-title: "Почему вершина скрывает цель"
-description: "Вывод формул, доказательство точной проверки, псевдокод и воспроизводимый эксперимент на Python / NumPy."
-is-article: true
-los-widget: true
-article-script: lesson.js
----
-
-{{< include includes/_article.md >}}

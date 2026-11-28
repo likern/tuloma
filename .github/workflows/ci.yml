@@ -72,9 +72,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: quarto-dev/quarto-actions/setup@v2
-        with:
-          version: '1.10.19'
+      - name: Install Typst 0.15.1
+        run: |
+          archive="$RUNNER_TEMP/typst.tar.xz"
+          curl --fail --location --retry 3 --output "$archive" https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz
+          echo "a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c  $archive" | sha256sum --check
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/typst-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
       - run: python -m pip install -r tools/journal/requirements.txt
       - uses: actions/download-artifact@v4
         with:

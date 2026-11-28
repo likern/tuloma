@@ -8,7 +8,7 @@ import sys
 from urllib.parse import urlsplit
 
 
-SLOT = re.compile(r"<!--reading-backlinks:([a-z][a-z0-9-]*)-->")
+SLOT = re.compile(r'<span data-backlinks="([a-z][a-z0-9-]*)"></span>')
 
 
 class Article(HTMLParser):
@@ -19,6 +19,7 @@ class Article(HTMLParser):
         self.title = ""
         self.targets = set()
         self.links = []
+        self.div_sources = []
         self.feed(self.html)
         self.close()
         slots = SLOT.findall(self.html)
@@ -32,8 +33,18 @@ class Article(HTMLParser):
             self.targets.add(identifier)
         if tag == "meta" and attrs.get("property") == "og:title":
             self.title = " ".join(attrs["content"].split()).removesuffix(" · Тулома")
+        if tag == "div":
+            source = self.div_sources[-1] if self.div_sources else (None, None)
+            if "data-source-label" in attrs:
+                source = (attrs.get("id"), attrs["data-source-label"])
+            self.div_sources.append(source)
         if tag == "a" and "reading-link" in attrs.get("class", "").split():
-            self.links.append(attrs)
+            source, label = self.div_sources[-1] if self.div_sources else (None, None)
+            self.links.append((attrs["href"], source, label))
+
+    def handle_endtag(self, tag):
+        if tag == "div":
+            self.div_sources.pop()
 
 
 def resolve(directory):
@@ -45,15 +56,13 @@ def resolve(directory):
 
     incoming = defaultdict(dict)
     for name, page in articles.items():
-        for link in page.links:
-            url = urlsplit(link["href"])
+        for href, source, label in page.links:
+            url = urlsplit(href)
             target = articles.get(url.path.removeprefix("./"))
             anchor = url.fragment or "article-start"
-            source = link.get("data-source-id")
-            label = link.get("data-source-label")
             if (url.scheme or url.netloc or url.query or not target or target is page
                     or anchor not in target.slots or source not in page.slots or not label):
-                raise ValueError(f"{name}#{source}: unresolved reading link {link['href']}")
+                raise ValueError(f"{name}#{source}: unresolved reading link {href}")
             incoming[target.path.name, anchor][name, source] = f"«{page.title}» · {' '.join(label.split())}"
 
     for name, page in articles.items():
