@@ -25,7 +25,7 @@ from tuloma_reference.los import X, Z, compare_profile_los, profile_los
 
 
 def prepare(work):
-    shutil.copytree(SITE, work, ignore=shutil.ignore_patterns("dist", "__pycache__", ".quarto"))
+    shutil.copytree(SITE, work, ignore=shutil.ignore_patterns("dist", "__pycache__"))
     shutil.copy2(REFERENCE / "tuloma_reference/los.py", work / "assets/los.py")
     path = work / "assets/examples.json"
     examples = json.loads(path.read_text())
