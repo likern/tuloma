@@ -1,0 +1,12 @@
+/* The compiler supplies the MathML layout rules; the journal supplies the type. */
+#refs ul { list-style: none; margin: 0; padding: 0; }
+#refs li { overflow-wrap: anywhere; }
+.article-content a[role="doc-biblioref"] { font: .86em var(--sans); white-space: nowrap; }
+/* Standards-mode pages reserve a baseline gap for inline logos by default. */
+.brand-block > .brand { vertical-align: top; }
+
+.numbered-table th { text-align: left; }
+#table-scenarios :is(th, td):nth-child(-n+3) { text-align: right; }
+
+.article-downloads { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: .65rem; font: .94rem/1.5 var(--sans); }
+.article-downloads a { text-underline-offset: .18em; }

@@ -556,7 +556,7 @@ const ready = fetch(new URL('./examples.json', import.meta.url))
 
 try {
   const {LitElement, html, render: renderSvg, svg: svgTemplate} = await Promise.race([
-    import('https://cdn.jsdelivr.net/npm/lit@3.3.1/+esm'),
+    import('./vendor/lit-3.3.1.js'),
     new Promise((_, reject) => setTimeout(reject, 2300))
   ]);
   customElements.define('los-experiment', class extends LitElement {

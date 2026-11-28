@@ -65,24 +65,3 @@ svg("linear-difference.svg","Разность высот линейна межд
 <circle cx="215" cy="165" r="5" fill="#a3472b"/>
 <text x="45" y="241">d(a)=-3</text><text x="285" y="151">d(b)=-1</text>
 <text x="115" y="145">d(x)=-2</text><text x="160" y="38">Разность d(x), м</text>''')
-
-rows=[]
-for n in worked["diagnostics"]["nodes"]:
-    idx=n["index"]
-    fmt=lambda x: f'{x:g}'.replace('.',',')
-    rows.append(f'''<tr data-node="{idx}"><th scope="row"><button type="button" class="node-choice" data-node-index="{idx}" aria-pressed="false">{fmt(n['x'])}</button></th><td>{fmt(n['z'])}</td><td>{fmt(n['t'])}</td><td>{fmt(n['line_z'])}</td><td>{fmt(n['gap'])}</td></tr>''')
-Path("includes/_node-inspector.md").write_text('''```{=html}
-<div class="node-inspector" id="node-inspector">
-<div class="lesson-controls inspector-modes" role="group" aria-label="Источник данных разбора">
-<button type="button" data-trace-mode="worked" aria-pressed="true">Учебный пример</button>
-<button type="button" data-trace-mode="live" aria-pressed="false">Параметры главного графика</button>
-</div>
-<p class="lesson-status" id="trace-source">Учебный пример: A — 0 м, B — 80 м, обе высоты — 0 м.</p>
-<div class="trace-plots"><div><img src="assets/cover-profile.svg" alt="Исходный профиль и линия визирования."><svg id="trace-profile" role="img" aria-label="Профиль и выбранный узел"></svg></div><div><img src="assets/figures/profile-difference.svg" alt="Разность высот достигает +6 м при x = 40 м."><svg id="trace-difference" role="img" aria-label="Разность высот и выбранный узел"></svg></div></div>
-<div class="table-scroll"><table class="trace-table"><caption>Узлы между A и B. Выберите абсциссу, чтобы рассмотреть расчёт.</caption><thead><tr><th scope="col">xᵢ, м</th><th scope="col">zᵢ, м</th><th scope="col">tᵢ</th><th scope="col">z_AB, м</th><th scope="col">dᵢ, м</th></tr></thead><tbody id="trace-rows">'''+"\n".join(rows)+'''</tbody></table></div>
-<div class="lesson-controls"><button type="button" id="trace-prev">← Предыдущий узел</button><button type="button" id="trace-next">Следующий узел →</button></div>
-<p class="trace-detail" id="trace-detail" role="status">Максимум +6 м достигается при x = 40 м.</p>
-<p class="lesson-note">Просмотр рассчитанных узлов. NumPy вычисляет массивы целиком; кнопки выбирают строку для объяснения. Операции и значения берутся из Python.</p>
-</div>
-```
-''')

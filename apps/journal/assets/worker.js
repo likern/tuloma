@@ -1,4 +1,5 @@
 const releases = [
+  new URL('./runtime/', self.location.href).href,
   'https://cdn.jsdelivr.net/pyodide/v0.29.4/full/',
   'https://unpkg.com/pyodide@0.29.4/',
 ];

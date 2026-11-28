@@ -1,0 +1,6 @@
+<widget><div class="lesson-widget" id="proof-demo">
+<div class="lesson-controls" id="proof-cases" role="group" aria-label="Примеры разности высот"/>
+<div class="lesson-canvas"><img src="assets/figures/linear-difference.svg" alt="Разность с концами -3 и -1 принимает в середине значение -2 и не превышает ноль."/><svg id="proof-demo-svg" role="img" aria-label="Линейная разность на одном звене"/></div>
+<label for="proof-u">Положение u <output id="proof-u-value">0,5</output></label><input id="proof-u" type="range" min="0" max="100" value="50" disabled="disabled"/>
+<p class="lesson-readout" id="proof-point" role="status">d(a) = −3 м; d(b) = −1 м; d(x) = −2 м.</p>
+</div></widget>
