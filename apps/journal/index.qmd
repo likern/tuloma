@@ -28,6 +28,12 @@ is-home: true
       <p>От уравнения луча до доказательства алгоритма. Подробный разбор, псевдокод, оценка сложности и расчёт на Python, который можно запустить в браузере.</p>
       <a class="text-arrow" href="los.html#python">Исходник NumPy <span aria-hidden="true">→</span></a></div>
     </article>
+    <article class="article-list-item" id="foundations" aria-labelledby="foundation-title">
+      <span class="article-number">01</span>
+      <div><p class="eyebrow">ГЕОМЕТРИЧЕСКИЕ ОСНОВЫ</p>
+      <h3 id="foundation-title"><a href="geometry-dot-product.html">Что измеряет скалярное произведение?</a></h3>
+      <p>Поверните вектор и проследите, как меняется его проекция. Затем тем же способом измерьте превышение гребня над линией визирования.</p></div>
+    </article>
   </section>
   <aside class="home-sidebar">
     <p class="eyebrow">ИНТЕРАКТИВ</p>

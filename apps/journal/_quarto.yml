@@ -4,6 +4,7 @@ project:
   render:
     - index.qmd
     - los.qmd
+    - geometry-dot-product.qmd
     - laboratory.qmd
   resources:
     - assets/

@@ -25,7 +25,10 @@ $endif$
   <link rel="stylesheet" href="assets/style.css">
 $if(is-article)$
   <script type="module" src="assets/citations.js"></script>
-  <script type="module" src="assets/lesson.js"></script>
+  <script type="module" src="assets/article-links.js"></script>
+$if(article-script)$
+  <script type="module" src="assets/$article-script$"></script>
+$endif$
 $endif$
   $if(is-home)$
   <script>
@@ -33,7 +36,7 @@ $endif$
       location.replace('los.html' + location.search + location.hash);
     }
   </script>
-  $else$<script type="module" src="assets/main.js"></script>$endif$
+  $elseif(los-widget)$<script type="module" src="assets/main.js"></script>$endif$
 </head>
 <body>
   <a href="#content" class="skip">К основному содержанию</a>
@@ -65,17 +68,24 @@ $elseif(is-lab)$
 $body$
 $else$
     <article>
-      <header class="article-header">
-        <p class="eyebrow">ГЕОМЕТРИЯ ВИДИМОСТИ · СТАТЬЯ 01</p>
+      <header class="article-header" id="article-start">
+        <p class="eyebrow">$if(is-foundations)$<a href="./#foundations">ГЕОМЕТРИЧЕСКИЕ ОСНОВЫ</a> · ВЫПУСК $series-issue$$else$ГЕОМЕТРИЯ ВИДИМОСТИ · СТАТЬЯ 01$endif$</p>
         <h1>$title$</h1>
-        <p class="byline">РАЗБОР МОДЕЛИ · PYTHON / NUMPY</p>
+        $if(los-widget)$<p class="byline">РАЗБОР МОДЕЛИ · PYTHON / NUMPY</p>$endif$
         <p class="lede">$description$</p>
+        <div class="article-link-help"><a href="#article-start" class="permalink" title="Постоянная ссылка на статью">Ссылка на статью</a><span>Номер формулы и знак ¶ ведут к точному месту в тексте.</span></div>
+        <!--reading-backlinks:article-start-->
       </header>
       <div class="reading-grid">
         <aside class="rail" aria-label="Оглавление">
           <details open>
             <summary>В ЭТОЙ СТАТЬЕ</summary>
             <nav>
+$if(foundation-sections)$
+$for(foundation-sections)$
+              <a href="#$foundation-sections.id$">$foundation-sections.name$</a>
+$endfor$
+$else$
               <a href="#model"><span>01</span> Модель</a>
               <a href="#experiment" class="rail-sub">Первый опыт</a>
               <a href="#geometry"><span>02</span> Геометрия</a>
@@ -89,6 +99,7 @@ $else$
               <a href="#python"><span>08</span> Python</a>
               <a href="#sources"><span>09</span> Границы модели</a>
               <a href="#literature"><span>10</span> Литература</a>
+$endif$
             </nav>
           </details>
         </aside>
@@ -97,6 +108,7 @@ $body$
         </div>
       </div>
     </article>
+    <p id="permalink-status" class="permalink-status" role="status" aria-live="polite"></p>
 $endif$
   </main>
   <footer class="site-footer site-wrap">

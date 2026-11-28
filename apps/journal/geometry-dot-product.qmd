@@ -1,0 +1,17 @@
+---
+title: "Что измеряет скалярное произведение?"
+description: "Откуда берётся знак у проекции, почему поворот вектора меняет произведение и как этим объяснить шесть метров превышения на профиле рельефа."
+is-article: true
+is-foundations: true
+article-script: dot-product.js
+series-issue: "01"
+foundation-sections:
+  - {id: direction, name: "Направление и знак"}
+  - {id: calculation, name: "Координаты и угол"}
+  - {id: experiment-angle, name: "Опыт с поворотом"}
+  - {id: projection, name: "Число и вектор"}
+  - {id: profile, name: "Высота над лучом"}
+  - {id: reading, name: "Источники"}
+---
+
+{{< include includes/_dot-product.md >}}

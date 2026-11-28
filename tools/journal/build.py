@@ -33,7 +33,7 @@ def main():
         subprocess.run(["quarto", "render"], cwd=SITE, check=True)
     else:
         output.mkdir()
-        for name in ("index", "los", "laboratory"):
+        for name in ("index", "los", "geometry-dot-product", "laboratory"):
             def expand(text):
                 return re.sub(r"\{\{< include (includes/_[\w-]+\.md) >\}\}", lambda m: expand((SITE / m[1]).read_text()), text)
             subprocess.run(
@@ -51,6 +51,7 @@ def main():
         assert 'id="comparison"' in content and "<!-- los-source -->" in content, name
         path.write_text(content.replace("<!-- los-source -->", source))
     assert "<math" in (output / "los.html").read_text()
+    subprocess.run([sys.executable, str(SITE / "filters/reading-links.py"), str(output)], check=True)
     deploy = ROOT / "dist"
     if deploy.exists():
         shutil.rmtree(deploy)
