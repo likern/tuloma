@@ -94,6 +94,16 @@ jobs:
           name: pyodide-0.29.4-wheel
           path: .cache/wasm-wheels/*.whl
 
+  ssr-node26:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.8.2'
+      - run: npm ci --ignore-scripts --no-audit --prefix tools/journal/ssr
+      - run: npm test --prefix tools/journal/ssr
+
   journal:
     needs: [wasm, orientation]
     runs-on: ubuntu-latest
@@ -118,6 +128,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --prefix tools/journal/ssr
       - run: npm test --prefix tools/journal/ssr
       - run: python tools/journal/test_build_preflight.py
+      - run: python tools/journal/test_typst_runner.py
       - run: python tools/journal/layout-qa-tests.py
       - uses: actions/download-artifact@v4
         with:

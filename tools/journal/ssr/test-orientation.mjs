@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { render } from '@lit-labs/ssr';
@@ -18,6 +19,20 @@ const normalizeReadiness = html => html
   .replace(/ tabindex="(?:-1|0)"/g, '')
   .replace(/(<fieldset class="body") disabled/g, '$1')
   .replace(/(<fieldset class="body")\s+>/g, '$1>');
+
+test('DOM bootstrap keeps CSSStyleSheet and custom elements available before browser Lit loads', async () => {
+  assert.equal(typeof globalThis.HTMLElement, 'function');
+  assert.equal(typeof globalThis.Document, 'function');
+  assert.equal(typeof globalThis.CSSStyleSheet, 'function');
+  assert.equal(typeof globalThis.CSSStyleSheet.prototype.replaceSync, 'function');
+  for (const name of widgetNames) {
+    const Widget = customElements.get(name);
+    assert(new Widget() instanceof HTMLElement, name);
+    assert(Widget.styles.cssText.length > 0, name);
+  }
+  const bootstrap = await readFile(new URL('./install-dom.mjs', import.meta.url));
+  assert.equal(manifest.bootstrap_sha256, createHash('sha256').update(bootstrap).digest('hex'));
+});
 
 test('all three initial shells match live WASM text and geometry before controls are enabled', () => {
   for (const name of widgetNames) {

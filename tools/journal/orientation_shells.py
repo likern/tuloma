@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 
 
 HELPER = Path(__file__).parent / "ssr" / "render-orientation.mjs"
@@ -59,6 +60,10 @@ def check_orientation_dependencies() -> None:
             f"{cause}\n{recovery}\n"
             "Then run ./build.sh again. The CI-tested Node.js version is 24."
         )
+    # A successful import may still emit a useful warning. Do not hide it just
+    # because the preflight captured stderr to explain dependency failures.
+    if result.stderr:
+        print(result.stderr, end="", file=sys.stderr, flush=True)
 
 
 def prepare_orientation_shells(site: Path, output: Path) -> dict:
@@ -77,6 +82,9 @@ def prepare_orientation_shells(site: Path, output: Path) -> dict:
             raise ValueError(f"Stale orientation shell source: {relative}")
     if manifest["generator_sha256"] != hashlib.sha256(HELPER.read_bytes()).hexdigest():
         raise ValueError("Stale orientation shell generator")
+    bootstrap = HELPER.with_name("install-dom.mjs")
+    if manifest.get("bootstrap_sha256") != hashlib.sha256(bootstrap.read_bytes()).hexdigest():
+        raise ValueError("Stale orientation DOM bootstrap")
     return manifest
 
 

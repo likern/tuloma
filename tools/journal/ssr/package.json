@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test-orientation.mjs"
+    "test": "node --throw-deprecation --test test-orientation.mjs"
   },
   "dependencies": {
     "@lit-labs/ssr": "4.1.0",
