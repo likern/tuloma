@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тулома · Проверка устойчивости вёрстки</title>
+<style>
+  :root {font:16px/1.5 system-ui,sans-serif;color:#19232d;background:#f5f7fa}
+  body {margin:24px} h1{font-size:1.7rem;margin:0 0 12px} h2{font-size:1.25rem}
+  p{max-width:90ch}button,select,input{font:inherit;padding:8px 12px}button{cursor:pointer}button:disabled{cursor:wait;opacity:.6}
+  .controls{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:16px 0}label{display:grid;gap:4px;font-size:.9rem}
+  button{border:1px solid #52738f;border-radius:5px;background:#fff;color:#183c5b}.primary{background:#183c5b;color:white}
+  #progress{padding:12px;background:#e7eef5;min-height:28px;font-variant-numeric:tabular-nums}
+  table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin:12px 0}th,td{padding:8px;border-bottom:1px solid #c9d2db;text-align:left;vertical-align:top}thead{background:#e7eef5}
+  .pass{color:#21683d}.fail{color:#a12c2c}.warn{color:#875900}.frame-wrap{overflow:auto;border:1px solid #b8c5d2;background:white;margin:16px 0}
+  iframe{display:block;border:0;height:900px;margin:auto;background:white}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:650px;overflow:auto;background:white;border:1px solid #c9d2db;padding:12px}
+  details{margin:12px 0}summary{cursor:pointer}.small{font-size:.88rem;color:#526171}.tag{font-family:monospace}
+</style>
+<h1>Проверка устойчивости вёрстки «Туломы»</h1>
+<p>Эта панель работает только в локальном preview. Она загружает настоящие страницы сборки в iframe заданной ширины и измеряет геометрию, загрузку шрифтов, CLS, формулы и положение якоря. Исходные CSS и поведение компонентов сохраняются.</p>
+<p class="small">Холодная загрузка: уникальный префикс URL всех ресурсов. Тёплая: повтор того же префикса. Задержки и ошибки HTTP создаёт тестовый сервер. Эти ответы и заголовки кеширования не доказывают состояние production. Не взаимодействуйте с iframe во время автоматического измерения.</p>
+<div class="controls">
+  <label>Версия<select id="variant"><option value="candidate">Исправленная сборка</option><option value="baseline">Исходная сборка</option></select></label>
+  <label>Статья<select id="page"><option value="geometry-orientation.html">Ориентация</option><option value="geometry-robust-predicates.html">Устойчивые предикаты</option><option value="geometry-dot-product.html">Скалярное произведение</option><option value="los.html">Почему вершина скрывает цель</option></select></label>
+  <label>Ширина<input id="width" type="number" min="320" max="1800" value="1280" style="width:6rem"></label>
+  <label>Режим<select id="profile"><option value="normal">Обычная cold</option><option value="fonts-delay">Все шрифты +2,5 с</option><option value="math-delay">Математический шрифт +2,5 с</option><option value="wasm-delay">WASM +3 с</option><option value="module-delay">JS-компоненты +3 с</option><option value="fonts-error">Шрифты HTTP 503</option><option value="math-error">Math HTTP 503</option><option value="wasm-error">WASM HTTP 503</option><option value="module-error">JS-компоненты HTTP 503</option></select></label>
+  <label>Якорь<input id="anchor" placeholder="eq-orientation-los-gap" style="width:17rem"></label>
+  <label>Измеритель<select id="measurement"><option value="geometry">Геометрия + observers</option><option value="observers-only">Только observers</option></select></label>
+  <button id="single" class="primary">Проверить режим</button><button id="warm">Тёплый reload</button>
+</div>
+<div class="controls"><button id="core">Основной набор · 10 проверок</button><button id="failures">Ошибки ресурсов · 5 проверок</button><button id="comparison">Сравнить до/после · 6 проверок</button><button id="method-comparison">Module-delay: A/B · 4 проверки</button><button id="stop">Остановить</button><button id="download">Скачать JSON</button><a id="top-level" target="_blank" rel="noopener">Открыть выбранный режим без iframe</a></div>
+<div id="progress" role="status">Готов к проверке.</div>
+<p class="small">Методика 2: статья располагается перед результатами. Порог полноты наблюдений: первый замер не позже 250 мс после FCP, промежутки не больше 500 мс; это условия данного QA, а не правила CLS. В режиме observers геометрия читается только после завершения интервала. На отдельной странице итог доступен в script#layout-qa-report через 7,5 с.</p>
+<div class="frame-wrap"><iframe id="frame" title="Проверяемая статья" width="1280" height="900"></iframe></div>
+<table><thead><tr><th>№ / версия</th><th>Режим / ширина</th><th>Raw CLS / наблюдение</th><th>Первый экран</th><th>Виджеты</th><th>Формулы / якорь / ошибки JS</th></tr></thead><tbody id="results"></tbody></table>
+<details><summary>Последний результат · JSON</summary><pre id="latest-report">{}</pre></details>
+<details><summary>Все результаты · JSON</summary><pre id="all-reports">[]</pre></details>
+<script>
+(() => {
+  const $=s=>document.querySelector(s), reports=[];
+  let active=null, stopped=false, sequence=0, previousCase=null, timer=null, baselineAvailable=false;
+  let frameEnvironment=null;
+  const pauseButtons=busy=>document.querySelectorAll('#single,#warm,#core,#failures,#comparison,#method-comparison').forEach(b=>b.disabled=busy||(b.id==='comparison'&&!baselineAvailable));
+  const esc=s=>String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const id=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
+  function configFromUI(){return {variant:$('#variant').value,page:$('#page').value,width:Number($('#width').value),profile:$('#profile').value,measurement:$('#measurement').value,anchor:$('#anchor').value.replace(/^#/,''),label:'manual'};}
+  function caseURL(c,run,duration=7500) {
+    const prefix=`/__layout_case/${run}/${c.profile}/${c.variant}`;
+    return `${prefix}/${c.page}?duration=${duration}&measurement=${encodeURIComponent(c.measurement||'geometry')}&sample=${++sequence}${c.anchor?'#'+encodeURIComponent(c.anchor):''}`;
+  }
+  function updateTopLevel(){ $('#top-level').href=caseURL(configFromUI(),id()); }
+  document.querySelectorAll('.controls input,.controls select').forEach(e=>e.addEventListener('change',updateTopLevel));
+  updateTopLevel();
+  function sendEnvironment() {
+    if (active && frameEnvironment) $('#frame').contentWindow.postMessage({tulomaLayoutQA:true,type:'environment',run:active.run,
+      environment:{...frameEnvironment,parentTime:performance.now(),parentVisibility:document.visibilityState}},location.origin);
+  }
+  new IntersectionObserver(entries=>{
+    const e=entries.at(-1), r=e.boundingClientRect;
+    frameEnvironment={isIntersecting:e.isIntersecting,intersectionRatio:e.intersectionRatio,
+      frameRect:{x:r.x,y:r.y,width:r.width,height:r.height},parentViewport:{width:innerWidth,height:innerHeight}};
+    sendEnvironment();
+  },{threshold:[0,0.01,0.25,0.5,0.75,1]}).observe($('#frame'));
+  addEventListener('visibilitychange',sendEnvironment);
+  function paintResult(report, label) {
+    reports.push({...report,label});
+    const c=report.checks, conf=report.config;
+    const row=document.createElement('tr');
+    const state=(stable,delta)=>stable===null?'Не измерялось':`${stable?'Изменений не обнаружено':'Изменился'}<br>${esc(delta)}${!c.observationComplete?'<br><strong>Неполное наблюдение</strong>':''}`;
+    const tone=stable=>stable===null||!c.observationComplete?'warn':stable?'pass':'fail';
+    row.innerHTML=`<td>${reports.length} · ${esc(conf.variant)}<br><span class="small">${esc(label)}</span></td><td>${esc(conf.profile)} · ${esc(report.measurement.mode)}<br>${report.final?.viewport.width || '?'} px</td><td>${report.cls === null ? 'нет API' : report.clsExact.toFixed(6)}<br><span class="${c.observationComplete?'pass':'warn'}">${c.observationComplete?'Покрытие достаточно':'Наблюдение неполное'}</span><br><span class="small">FCP→first ${report.measurement.firstObservationAfterFcpMs??'—'} ms · gap ${report.measurement.maxObservationGapMs??'—'} ms</span></td><td class="${tone(c.firstViewportStable)}">${state(c.firstViewportStable,c.firstViewportMaxDelta+' px')}</td><td class="${tone(c.widgetsStable)}">${state(c.widgetsStable,JSON.stringify(c.widgetDeltas))}</td><td class="${c.mathPresent&&c.anchorVisible&&c.noUnhandledScriptErrors&&c.noPageOverflow?'pass':'fail'}">Math: ${c.mathPresent?'да':'нет'} · anchor: ${c.anchorVisible?'да':'нет'}<br>JS: ${c.noUnhandledScriptErrors?'без ошибок':'ошибка'} · overflow: ${c.noPageOverflow?'нет':'есть'}</td>`;
+    $('#results').append(row);
+    $('#latest-report').textContent=JSON.stringify(reports.at(-1),null,2);
+    $('#all-reports').textContent=JSON.stringify(reports,null,2);
+  }
+  async function runOne(c) {
+    if(stopped)return;
+    const run=c.reuse || id(), duration=c.duration || 7500;
+    previousCase={...c,reuse:run};
+    const frame=$('#frame');frame.style.width=c.width+'px';frame.width=c.width;
+    frame.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+    // Let the parent viewport/intersection settle before navigating the child.
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    if(stopped)return;
+    const url=caseURL(c,run,duration);
+    $('#progress').textContent=`Запуск ${c.label || c.profile}: ${c.variant}, ${c.width} px, ${c.profile}…`;
+    return new Promise(resolve=>{
+      active={run,c,resolve};
+      timer=setTimeout(()=>{if(active?.run===run){$('#progress').textContent='Таймаут измерения: результат не получен. Проверьте загрузку HTML и console.';active=null;resolve(null);}},duration+6000);
+      frame.src=url;
+    });
+  }
+  addEventListener('message',async e=>{
+    const d=e.data;
+    if(e.origin!==location.origin||e.source!==$('#frame').contentWindow||!d?.tulomaLayoutQA||d.run!==active?.run)return;
+    if(d.type==='ready'){sendEnvironment();return;}
+    if(d.type==='progress') {
+      $('#progress').textContent=`${active.c.label || d.run}: ${(d.elapsed/1000).toFixed(1)} с · fonts ${d.fonts} · изменений блоков ${d.changeCount} · ${d.widgets.map(w=>w.tag+': '+(w.state||w.status||'инициализация')).join(' | ')}`;
+    }
+    if(d.type==='result') {
+      clearTimeout(timer);
+      const a=active;active=null;
+      try{d.report.requests=await fetch('/__layout_qa/requests.json?run='+encodeURIComponent(d.run),{cache:'no-store'}).then(r=>r.json());}catch(error){d.report.requestLogError=String(error);}
+      paintResult(d.report,a.c.label || a.c.profile);
+      $('#progress').textContent=`Завершено: ${a.c.label || a.c.profile}. Raw CLS ${d.report.clsExact===null?'недоступен':d.report.clsExact.toFixed(6)}. ${d.report.checks.observationComplete?'Покрытие наблюдения достаточно.':'Наблюдение неполное: '+d.report.measurement.coverageProblems.join('; ')}`;
+      a.resolve(d.report);
+    }
+  });
+  async function runSuite(cases) {
+    if(active)return;
+    stopped=false;pauseButtons(true);
+    try{for(const c of cases){if(stopped)break;if(c.warm&&previousCase)c.reuse=previousCase.reuse;await runOne(c);}}finally{pauseButtons(false);}
+  }
+  const base={variant:'candidate',page:'geometry-orientation.html',profile:'normal',width:1280,anchor:''};
+  $('#single').onclick=()=>runSuite([configFromUI()]);
+  $('#warm').onclick=()=>runSuite([{...(previousCase||configFromUI()),label:'warm reload',warm:true}]);
+  $('#core').onclick=()=>runSuite([
+    {...base,label:'cold desktop'}, {...base,label:'warm desktop',warm:true},
+    {...base,profile:'fonts-delay',label:'late fonts desktop'},
+    {...base,profile:'fonts-delay',width:360,label:'late fonts mobile'},
+    {...base,profile:'math-delay',label:'late MathML font'},
+    {...base,profile:'wasm-delay',label:'late WASM desktop'},
+    {...base,profile:'wasm-delay',width:360,label:'late WASM mobile'},
+    {...base,profile:'module-delay',label:'late JS upgrade'},
+    {...base,profile:'module-error',width:360,label:'missing JS / declarative shell'},
+    {...base,profile:'fonts-delay',anchor:'eq-orientation-los-gap',label:'deep equation anchor'},
+  ]);
+  $('#failures').onclick=()=>runSuite([
+    {...base,profile:'fonts-error',label:'all fonts unavailable'},
+    {...base,profile:'math-error',label:'math font unavailable'},
+    {...base,profile:'wasm-error',label:'WASM unavailable desktop'},
+    {...base,profile:'wasm-error',width:360,label:'WASM unavailable mobile'},
+    {...base,profile:'wasm-delay',page:'geometry-robust-predicates.html',label:'numerical microscope waiting'},
+  ]);
+  $('#comparison').onclick=()=>runSuite(['fonts-delay','wasm-delay','module-delay'].flatMap(profile=>['baseline','candidate'].map(variant=>({...base,profile,variant,label:variant+' '+profile}))));
+  $('#method-comparison').onclick=()=>runSuite([1,2].flatMap(repeat=>['geometry','observers-only'].map(measurement=>({...base,
+    profile:'module-delay',measurement,width:Number($('#width').value),label:`method A/B ${repeat}: ${measurement}`}))));
+  $('#stop').onclick=()=>{stopped=true;clearTimeout(timer);const a=active;active=null;if(a)a.resolve(null);$('#frame').src='about:blank';pauseButtons(false);$('#progress').textContent='Измерение остановлено.';};
+  $('#download').onclick=()=>{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(reports,null,2)],{type:'application/json'}));link.download='tuloma-layout-qa.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);};
+  fetch('/__layout_qa/config.json',{cache:'no-store'}).then(r=>r.json()).then(c=>{
+    baselineAvailable=c.baselineAvailable;
+    if(!baselineAvailable){$('#comparison').disabled=true;$('#variant option[value=baseline]').disabled=true;}
+  });
+})();
+</script>
+</html>

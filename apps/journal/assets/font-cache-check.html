@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Тулома · Проверка доставки шрифтов</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 78rem; margin: 2rem auto; padding: 0 1rem; color: #242a30; }
+  button { font: inherit; padding: .6rem 1rem; margin-right: .5rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+  th, td { padding: .6rem; text-align: left; border: 1px solid #ccc; overflow-wrap: anywhere; }
+  .pass { color: #25612b; } .fail { color: #a22424; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<h1>Проверка доставки шрифтов</h1>
+<p>Диагностическая страница проверяет HTTP-заголовки и SHA-256 опубликованных
+ресурсов. Первые запросы обновляют кеш, повторные используют обычную политику
+браузера. Страница не изменяет настройки журнала.</p>
+<button id="run">Проверить опубликованные ресурсы</button>
+<button id="download" disabled>Скачать отчёт</button>
+<p id="status" role="status">Проверка ещё не запускалась.</p>
+<table><thead><tr><th>Ресурс</th><th>Cache-Control</th><th>Тип</th><th>Проверка</th></tr></thead><tbody id="rows"></tbody></table>
+<details><summary>Полный отчёт JSON</summary><pre id="report">{}</pre></details>
+<script type="module">
+const root = new URL('../', location.href);
+let report;
+const digest = async bytes => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(x => x.toString(16).padStart(2, '0')).join('');
+async function inspect(item) {
+  const url = new URL(item.path, root).href;
+  const response = await fetch(url, { method: item.sha256 ? 'GET' : 'HEAD', cache: 'reload', credentials: 'omit' });
+  const cacheControl = response.headers.get('cache-control') || '';
+  const contentType = (response.headers.get('content-type') || '').split(';')[0];
+  const result = { url, status: response.status, cacheControl, contentType, etag: response.headers.get('etag'), errors: [] };
+  if (!response.ok) result.errors.push(`HTTP ${response.status}`);
+  const directives = cacheControl.toLowerCase().split(',').map(x => x.trim());
+  const ages = directives.filter(x => x.startsWith('max-age='));
+  const expected = item.sha256 ? 'max-age=31536000' : 'max-age=0';
+  if (ages.length !== 1 || ages[0] !== expected) result.errors.push(`Ожидался единственный ${expected}`);
+  if (item.sha256 && !directives.includes('immutable')) result.errors.push('Нет immutable');
+  if (!item.sha256 && (directives.includes('immutable') || !directives.includes('must-revalidate'))) result.errors.push('Ресурс без хеша должен перепроверяться');
+  if (contentType !== item.type) result.errors.push(`Ожидался тип ${item.type}`);
+  if (item.sha256) {
+    result.sha256 = await digest(await response.arrayBuffer());
+    if (result.sha256 !== item.sha256) result.errors.push('SHA-256 отличается от manifest');
+    const warm = await fetch(url, { cache: 'default', credentials: 'omit' });
+    await warm.arrayBuffer();
+    const timing = performance.getEntriesByName(url).at(-1);
+    result.warm = { status: warm.status, transferSize: timing?.transferSize ?? null, encodedBodySize: timing?.encodedBodySize ?? null };
+  }
+  return result;
+}
+document.querySelector('#run').onclick = async () => {
+  document.querySelector('#run').disabled = true;
+  document.querySelector('#status').textContent = 'Проверяем ответы сервера…';
+  try {
+    const response = await fetch(new URL('assets/web-fonts/manifest.json', root), { cache: 'reload', credentials: 'omit' });
+    if (!response.ok) throw new Error(`Manifest: HTTP ${response.status}`);
+    const manifest = await response.json();
+    const items = [{ path: 'geometry-orientation', type: 'text/html' }, { path: 'assets/style.css', type: 'text/css' },
+      { path: manifest.css_href, sha256: manifest.css_sha256, type: 'text/css' },
+      ...manifest.fonts.map(f => ({ path: f.href, sha256: f.sha256, type: 'font/woff2' }))];
+    const results = await Promise.allSettled(items.map(inspect));
+    const resources = results.map((r,i) => r.status === 'fulfilled' ? r.value : { url: new URL(items[i].path,root).href, errors: [String(r.reason)] });
+    report = { capturedAt: new Date().toISOString(), origin: root.href, userAgent: navigator.userAgent,
+      passed: resources.every(r => !r.errors.length), resources };
+    const rows = document.querySelector('#rows'); rows.replaceChildren();
+    for (const r of resources) {
+      const row = document.createElement('tr');
+      for (const value of [new URL(r.url).pathname, r.cacheControl || '', r.contentType || '', r.errors.length ? r.errors.join('; ') : 'OK']) {
+        const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
+      }
+      row.lastChild.className = r.errors.length ? 'fail' : 'pass'; rows.append(row);
+    }
+    document.querySelector('#report').textContent = JSON.stringify(report, null, 2);
+    document.querySelector('#status').textContent = report.passed ? 'Все опубликованные ресурсы прошли проверку.' : 'Обнаружены отличия от ожидаемой политики.';
+    document.querySelector('#download').disabled = false;
+  } catch (error) { document.querySelector('#status').textContent = String(error); }
+  finally { document.querySelector('#run').disabled = false; }
+};
+document.querySelector('#download').onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], {type:'application/json'}));
+  const a = document.createElement('a'); a.href = url; a.download = 'tuloma-font-delivery.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+</script>
+</html>

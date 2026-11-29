@@ -1,0 +1,8 @@
+{
+  "name": "tuloma-journal-preview",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "python tools/journal/layout-qa-server.py --directory dist"
+  }
+}

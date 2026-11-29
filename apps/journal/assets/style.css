@@ -1,19 +1,4 @@
-@font-face {
-  font-family: "EB Garamond"; src: url("fonts/EB-Garamond.ttf") format("truetype");
-  font-style: normal; font-weight: 400; font-display: swap;
-}
-@font-face {
-  font-family: "PT Serif"; src: url("fonts/PT-Serif.ttf") format("truetype");
-  font-style: normal; font-weight: 400; font-display: swap;
-}
-@font-face {
-  font-family: "PT Sans"; src: url("fonts/PT-Sans.ttf") format("truetype");
-  font-style: normal; font-weight: 400; font-display: swap;
-}
-@font-face {
-  font-family: "Latin Modern Math"; src: url("fonts/latinmodern-math.otf") format("opentype");
-  font-style: normal; font-weight: 400; font-display: swap;
-}
+/* Font faces and measured fallback stacks are generated in web-fonts/fonts.*.css. */
 :root {
   color-scheme: light;
   --bg: #faf7f2;
@@ -32,9 +17,6 @@
   --blocked: #b0382a;
   --visible: #356345;
   --selected: #926315;
-  --sans: "PT Sans", Arial, sans-serif;
-  --serif: "PT Serif", Georgia, serif;
-  --display: "EB Garamond", Georgia, serif;
   --mono: ui-monospace, "DejaVu Sans Mono", monospace;
   --rail-width: 142px;
   --note-width: 200px;
@@ -63,7 +45,7 @@ button:disabled { cursor: default; opacity: .64; }
 .brand-logo { display: block; width: clamp(270px, 31vw, 370px); height: auto; }
 .brand-description { color: var(--muted); font: .87rem/1.43 var(--sans); margin: 4px 0 0; max-width: 430px; }
 .brand-description span { display: block; }
-.top-nav { display: flex; flex-wrap: wrap; gap: 9px clamp(14px, 3vw, 39px); font: .96rem var(--sans); }
+.top-nav { display: flex; flex-wrap: wrap; gap: 9px clamp(14px, 3vw, 39px); font: .96rem/1.3 var(--sans); }
 .top-nav a { color: var(--ink); text-decoration: none; }
 .top-nav a:hover, .top-nav a[aria-current] { color: var(--accent); text-decoration: underline; }
 h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.08; }
@@ -74,10 +56,12 @@ h3 { font-size: 1.55rem; margin: .12em 0 .32em; }
   color: var(--muted); font: 700 .76rem/1.35 var(--sans); letter-spacing: .11em; margin: 0;
 }
 .eyebrow, .section-kicker { color: var(--accent); }
-.lede { font: 1.15rem/1.62 var(--serif); color: var(--muted); margin: 0; max-width: 57ch; }
+/* PT Serif's zero advance is 533/1000 em. Preserve the loaded-font reading
+   widths without making container geometry depend on a downloadable font. */
+.lede { font: 1.15rem/1.62 var(--serif); color: var(--muted); margin: 0; max-width: 34.93815rem; }
 .text-arrow { font: 700 .92rem/1.35 var(--sans); }
 .journal-intro { display: flex; justify-content: space-between; gap: 15px 32px; align-items: baseline; padding-block: 18px; border-bottom: 1px solid var(--line); }
-.journal-intro p:last-child { color: var(--muted); font: .96rem/1.5 var(--serif); margin: 0; max-width: 59ch; }
+.journal-intro p:last-child { color: var(--muted); font: .96rem/1.5 var(--serif); margin: 0; max-width: 31.447em; }
 .issue-feature { padding-top: clamp(28px, 3.8vw, 48px); }
 .issue-label, .feature-meta { display: flex; gap: 9px 28px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
 .issue-feature h1 { font-size: clamp(3rem, 6.4vw, 5.65rem); }
@@ -99,7 +83,7 @@ figcaption { font: .88rem/1.45 var(--sans); color: var(--muted); }
 .about { position: relative; isolation: isolate; border-top: 1px solid var(--line); margin-top: 45px; padding-block: 28px 22px; padding-right: 240px; }
 .about::after { content: ''; position: absolute; z-index: -1; width: 210px; height: 210px; right: 0; top: 35px; background: url('brand/tuloma-mark-ink.svg') center / contain no-repeat; opacity: .075; pointer-events: none; }
 .about h2 { font-size: clamp(2rem, 3.4vw, 3rem); }
-.about p:not(.eyebrow) { max-width: 67ch; }
+.about p:not(.eyebrow) { max-width: 35.711rem; }
 .article-header { margin-left: calc(var(--rail-width) + var(--gutter)); padding-top: clamp(32px, 5vw, 66px); }
 .article-header h1 { max-width: 900px; font-size: clamp(3rem, 6vw, 5.35rem); }
 .byline { margin: 0 0 12px; }
@@ -114,7 +98,7 @@ figcaption { font: .88rem/1.45 var(--sans); color: var(--muted); }
 .rail .rail-sub { padding-left: 25px; font-size: .82rem; margin-top: -4px; }
 .rail a[aria-current="location"] { color: var(--accent); text-decoration: underline; }
 .rail details { max-height: calc(100vh - 44px); overflow-y: auto; }
-.article-content { --available-note: var(--note-width); min-width: 0; max-width: 72ch; width: calc(100% - var(--available-note) - var(--gutter)); font: 1.075rem/1.7 var(--serif); }
+.article-content { --available-note: var(--note-width); min-width: 0; max-width: 41.2542rem; width: calc(100% - var(--available-note) - var(--gutter)); font: 1.075rem/1.7 var(--serif); }
 .article-content p { margin: 0 0 1em; }
 .article-content h2, .article-content h3 { margin-bottom: .47em; }
 .article-content h3 { margin-top: 1.35em; }
@@ -127,7 +111,7 @@ figcaption { font: .88rem/1.45 var(--sans); color: var(--muted); }
 .sidenote span { color: var(--accent); margin-right: 4px; }
 .sidenote:target { background: var(--accent-soft); }
 .sidenote a { font-family: var(--sans); padding-inline: 3px; }
-math { font-family: "Latin Modern Math", math; font-weight: 400; }
+math { font-family: var(--math); font-weight: 400; }
 .equation { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px; border-block: 1px solid var(--line); margin-block: 1.35rem; padding-block: .9rem; }
 .math-display { min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: .2em; }
 .math-display > p { margin: 0; }

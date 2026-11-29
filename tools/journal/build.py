@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from html_math import journal_math, reference_anchors
 from reading_links import resolve
 from runtime import stage as stage_runtime
+from orientation_shells import prepare_orientation_shells, inject_orientation_shells
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "apps/journal"
@@ -25,6 +26,9 @@ from tuloma_reference.los import X, Z, compare_profile_los, profile_los
 
 
 def prepare(work):
+    # Checked-in web assets make ordinary builds independent of font tooling
+    # and the system's fallback fonts. Reject stale/corrupt generated inputs.
+    subprocess.run([sys.executable, "-B", str(TOOLS / "fonts.py"), "--verify"], check=True)
     shutil.copytree(SITE, work, ignore=shutil.ignore_patterns("dist", "__pycache__"))
     shutil.copy2(REFERENCE / "tuloma_reference/los.py", work / "assets/los.py")
     shutil.copy2(REFERENCE / "tuloma_reference/orientation.py", work / "assets/orientation.py")
@@ -73,6 +77,7 @@ def build(options):
             print(f"PDF: {DIST / 'pdf'}", flush=True)
             return
         html_cli = cli + ["--features", "html"]
+        shells = prepare_orientation_shells(work, tmp / "orientation-shells.json")
         for manuscript in [*sorted((work / "pages").glob("*.typ")), *articles]:
             dest = out / (manuscript.stem + ".html")
             if dest.exists():
@@ -82,8 +87,13 @@ def build(options):
                 page = reference_anchors(dest.read_text(), work / "assets/references/references.bib")
                 dest.write_text(journal_math(page))
         resolve(out)
+        # DSD must be inserted after the HTML parser transformations so the
+        # complete initial widget layout survives without browser JavaScript.
+        for page in out.glob("*.html"):
+            page.write_text(inject_orientation_shells(page.read_text(), shells))
         shutil.copytree(work / "articles", out / "sources")
         shutil.copytree(work / "assets", out / "assets")
+        shutil.copy2(work / "_headers", out / "_headers")
         if (work / "downloads").is_dir():
             shutil.copytree(work / "downloads", out / "downloads")
         shutil.copy2(work / "rust-smoke.html", out / "rust-smoke.html")

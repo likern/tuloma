@@ -1,0 +1,4 @@
+# Only needed to regenerate or audit fonts, not to build the journal.
+fonttools==4.61.1
+Brotli==1.1.0
+uharfbuzz==0.52.0
