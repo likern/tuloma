@@ -1,4 +1,5 @@
 #import "components.typ": tag
+#let web-fonts = json("../assets/web-fonts/manifest.json")
 #let origin = sys.inputs.at("site-origin", default: "https://tuloma-los-design.livelyfort.chatgpt.site")
 #let logo(name, ..attrs) = tag("img", src: "assets/brand/" + name + ".svg", alt: "Тулома",
   width: "623", height: "164", ..attrs)
@@ -26,9 +27,13 @@
       html.link(rel: "icon", type: "image/svg+xml", href: "assets/brand/favicon.svg")
       tag("link", rel: "icon", type: "image/x-icon", sizes: "16x16 32x32 48x48", href: "assets/brand/favicon.ico")
       tag("link", rel: "apple-touch-icon", sizes: "180x180", href: "assets/brand/apple-touch-icon.png")
-      for name in ("EB-Garamond", "PT-Serif") {
-        tag("link", rel: "preload", href: "assets/fonts/" + name + ".ttf", type: "font/ttf", crossorigin: "anonymous", ..("as": "font",))
+      for font in web-fonts.preload {
+        if font.role != "math" or kind != "home" {
+          tag("link", rel: "preload", href: font.href, type: font.type,
+            crossorigin: "anonymous", ..("as": "font",))
+        }
       }
+      html.link(rel: "stylesheet", href: web-fonts.css_href)
       html.link(rel: "stylesheet", href: "assets/style.css")
       if kind == "article" { html.link(rel: "stylesheet", href: "assets/typst.css") }
       for script in scripts { tag("script", type: "module", src: "assets/" + script + ".js", "") }

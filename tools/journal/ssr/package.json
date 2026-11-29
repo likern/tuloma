@@ -1,0 +1,12 @@
+{
+  "name": "tuloma-orientation-shells",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test-orientation.mjs"
+  },
+  "dependencies": {
+    "@lit-labs/ssr": "4.1.0",
+    "lit": "3.3.1"
+  }
+}

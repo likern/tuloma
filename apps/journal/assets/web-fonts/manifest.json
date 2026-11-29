@@ -1,0 +1,572 @@
+{
+  "schema_version": 1,
+  "source_revision": "24146fff583e039a916b8f3208254932c4996a33",
+  "css_href": "assets/web-fonts/fonts.03516c8c8df9a7d0.css",
+  "css_sha256": "03516c8c8df9a7d050d71732d8d6af488f6ca12f489508175da9a17557590828",
+  "preload": [
+    {
+      "family": "EB Garamond",
+      "role": "text",
+      "href": "assets/web-fonts/eb-garamond.e9258882b5da8397.woff2",
+      "type": "font/woff2"
+    },
+    {
+      "family": "PT Serif",
+      "role": "text",
+      "href": "assets/web-fonts/pt-serif.67fdb4648caa04d6.woff2",
+      "type": "font/woff2"
+    },
+    {
+      "family": "PT Sans",
+      "role": "text",
+      "href": "assets/web-fonts/pt-sans.9b334eb0d4ed718a.woff2",
+      "type": "font/woff2"
+    },
+    {
+      "family": "Latin Modern Math",
+      "role": "math",
+      "href": "assets/web-fonts/latin-modern-math.b11060f37967c090.woff2",
+      "type": "font/woff2"
+    }
+  ],
+  "families": {
+    "display": "\"EB Garamond\", \"Tuloma EB Garamond Fallback Liberation Serif\", \"Tuloma EB Garamond Fallback DejaVu Serif\", Georgia, serif",
+    "serif": "\"PT Serif\", \"Tuloma PT Serif Fallback Liberation Serif\", \"Tuloma PT Serif Fallback DejaVu Serif\", Georgia, serif",
+    "sans": "\"PT Sans\", \"Tuloma PT Sans Fallback Liberation Sans\", \"Tuloma PT Sans Fallback DejaVu Sans\", Arial, sans-serif",
+    "math": "\"Latin Modern Math\", math"
+  },
+  "fonts": [
+    {
+      "family": "EB Garamond",
+      "role": "text",
+      "css_variable": "display",
+      "source_path": "apps/journal/assets/fonts/EB-Garamond.ttf",
+      "source_sha256": "60975354018c959c84280622e63519a325076ee334e96c65e312a18fb1f83655",
+      "source_bytes": 389744,
+      "href": "assets/web-fonts/eb-garamond.e9258882b5da8397.woff2",
+      "sha256": "e9258882b5da839777f3e36ecc4a83286cb679e69e237679a1d84f4683fe2b04",
+      "bytes": 139312,
+      "license_href": "assets/fonts/EB-Garamond-OFL.txt",
+      "license_sha256": "01e2177f1c2a0795729f1a397e41370d963f896c809a219b9cfaa2676ef7a446",
+      "font_display": "optional",
+      "tables": [
+        "GDEF",
+        "GPOS",
+        "GSUB",
+        "OS/2",
+        "STAT",
+        "cmap",
+        "gasp",
+        "glyf",
+        "head",
+        "hhea",
+        "hmtx",
+        "loca",
+        "maxp",
+        "name",
+        "post"
+      ],
+      "table_sha256": {
+        "GDEF": "41c55189ab4a5a4ff58d27e27b02b1140c4446cd018c8ac0a293394e179e9158",
+        "GPOS": "a2c6e4de0a1b6083ed4620f6309f99aaed1b83535c413caef2a02369a7d4162d",
+        "GSUB": "18580b6792b142d81da5c5d31e8ad1ba3a75f49ccfed1a894bf67bc7701b65dc",
+        "OS/2": "1ab0515b3784b9ceadab3745b34d5d286d8c5e1c67fc4f735280fb9bb1bda234",
+        "STAT": "a87d537cc87275910702beea129db6fed51f4599ac0b591948e922fa5963c5fb",
+        "cmap": "07be64b29573404e830944683b51f861d6f144f4c3222c7080fd9ff168bd12ea",
+        "gasp": "4ca731f86ad506ac0e320283dc9461926346de3c4d91d539ea7f6620d3826940",
+        "glyf": "98c93b32bb794247101fbfe1835d5275764df3e74f3be4577c3c77437a8f0818",
+        "head": "f051f5c6de104a584ec305f0255110fd5b0ec933b74bdf5042ebfbe783faf009",
+        "hhea": "f5c71dd556f5304c887a4a098628296b353b49737d864554ab8ed9631f939439",
+        "hmtx": "99654b8e24795c3a628d3b29ea82c7442fe9d48631874f5f7d6230906573e425",
+        "loca": "23280ec141adff8594c301fa1e6f1167cb72d4c070ad6c93a962a3faca30344e",
+        "maxp": "d8426fd4a58b2f569ddf1419bca6597c16caf7f93dd4422320da163001efd1f8",
+        "name": "6f521428b275c2b011f0534cc1e06c5cb77e83fa84f2672574134e4d778798a6",
+        "post": "7653c398110f3d0ec7bcc57faeafca4d8df15a2289c0eb9a3b73613d97280527"
+      },
+      "glyph_count": 2272,
+      "cmap_codepoints": 2091,
+      "units_per_em": 1000,
+      "zero_advance_em": 0.48,
+      "font_version": "Version 1.003"
+    },
+    {
+      "family": "PT Serif",
+      "role": "text",
+      "css_variable": "serif",
+      "source_path": "apps/journal/assets/fonts/PT-Serif.ttf",
+      "source_sha256": "0638ef6b9c547faff0b143e0668bc997224f5fc73e797f5055e39e29c6e2b004",
+      "source_bytes": 78696,
+      "href": "assets/web-fonts/pt-serif.67fdb4648caa04d6.woff2",
+      "sha256": "67fdb4648caa04d64c554c169f764875f57491a15215656bfce7b697f03cc61e",
+      "bytes": 36508,
+      "license_href": "assets/fonts/PT-Serif-OFL.txt",
+      "license_sha256": "12883028ff097ab2573197b5c95ac7fb6d7c735cbebee619cde34dd42155e34c",
+      "font_display": "optional",
+      "tables": [
+        "GPOS",
+        "GSUB",
+        "OS/2",
+        "cmap",
+        "gasp",
+        "glyf",
+        "head",
+        "hhea",
+        "hmtx",
+        "loca",
+        "maxp",
+        "name",
+        "post"
+      ],
+      "table_sha256": {
+        "GPOS": "d829f634d3f43023810b8479f3a76f0afb23bd6c471f0fc9c3c8838cff8b825c",
+        "GSUB": "296285143a56796704f3c91236005e2be2a135a1e4ea958042e307d3f94b1f71",
+        "OS/2": "fe0d96e68c1ebc678f63ab5f03cd9ad95fe6b98081b7fd17b139ef89e61dc408",
+        "cmap": "d28019d92768d55e0e2b2418c719c59c6af19d93e61a6cde4dbbde850c16bd3c",
+        "gasp": "d6cc40029306993b511395d96732fb1b555cf4ebd2d19be62290ce3cb34e81c6",
+        "glyf": "37720f0f814bbc51add0c17a39d9e02b77704e9da30736d22e2faba24ad42947",
+        "head": "41e1ca707cc6147b51725f2cb05f5307274c3661f03e06413fe691c8273b593d",
+        "hhea": "0b74a23d12a5f0dc6a947aff98e1fd0c98f4229084934137c3b0ea2906028a3a",
+        "hmtx": "448492f12b0b35bbe8ca99322371af0f108b0d2caed17bc18011168c42b02d7e",
+        "loca": "0304f655cad1cc7a9d04d99a423356163e0a1a48110f4b7729a49e7bc797947b",
+        "maxp": "62a9dff8d3d5a82c2773db476955d78ccbe0a207646cee36bb617f3e84e824de",
+        "name": "7dc44775fe9c02d333af7e1c6a75f4aa0027490e9dbc159aed53ee6cefde85bd",
+        "post": "deb2d3a5b5ce6f14effda386fbf66088304fb8e5442045568ca16d3591b878f4"
+      },
+      "glyph_count": 719,
+      "cmap_codepoints": 717,
+      "units_per_em": 1000,
+      "zero_advance_em": 0.533,
+      "font_version": "Version 1.000W OFL"
+    },
+    {
+      "family": "PT Sans",
+      "role": "text",
+      "css_variable": "sans",
+      "source_path": "apps/journal/assets/fonts/PT-Sans.ttf",
+      "source_sha256": "c714eabe5798901318eaea4224306de43298ae5418307353f889188207bc26a4",
+      "source_bytes": 66228,
+      "href": "assets/web-fonts/pt-sans.9b334eb0d4ed718a.woff2",
+      "sha256": "9b334eb0d4ed718a68b11831145f5b4d05c3a5dee96a50d3d3e0a4807a6d6534",
+      "bytes": 30916,
+      "license_href": "assets/fonts/PT-Sans-OFL.txt",
+      "license_sha256": "246e0d125934a3d03f75069e433b12009895e340ec7dd536d5e9814f1c66d91c",
+      "font_display": "optional",
+      "tables": [
+        "GPOS",
+        "GSUB",
+        "OS/2",
+        "cmap",
+        "gasp",
+        "glyf",
+        "head",
+        "hhea",
+        "hmtx",
+        "loca",
+        "maxp",
+        "name",
+        "post"
+      ],
+      "table_sha256": {
+        "GPOS": "19a7d94f2137f10f61cf03062df7329fa76dda0aa9e98fe9dbd8b1f27eb4905b",
+        "GSUB": "331c7b7abfab63e5171f24515baff9740e27a09a148b3c75c12c2fcc983e082d",
+        "OS/2": "41cf7c5a1966924af563ca2a31e7ea8a04087a438895b9ee30bc43747813634b",
+        "cmap": "d28019d92768d55e0e2b2418c719c59c6af19d93e61a6cde4dbbde850c16bd3c",
+        "gasp": "02850b63af0e21cce2efb7a3e2cd58c2105982e91b441c1840b347357e30f6e2",
+        "glyf": "79f04482d7d651a2d0cbaae621edfff2afd4c9efcf63fb056cf8709c59fa8a36",
+        "head": "7308e8b7babc66981eaebf9b2e9fa811cdef48c0d6645b4b966d63fd3ae9c5fe",
+        "hhea": "bdef77afcfd6a77a75a19797789afb61075a10b0da604349e892042090928812",
+        "hmtx": "b3c9c1a65fbcdf40ccf7be388c7fce6c1a3df18904a39043b7145e5e663125fd",
+        "loca": "95ed2776a6e66cbc4d25728102c5136bac4b5a9ee61e40982badc7d4cc356f1b",
+        "maxp": "de6c7712124107e03d651cc2a109bbfcc88a4d6414c754bbb1a220239da1f91b",
+        "name": "a8a7e895004172d696617a29bc7c6ded623409ca87c96130b1cd8cb007515e44",
+        "post": "bb181dd632a2a18abec77cb8c7a4013fb32e36315e432ac02d5d85ff93ee7b0e"
+      },
+      "glyph_count": 720,
+      "cmap_codepoints": 717,
+      "units_per_em": 1000,
+      "zero_advance_em": 0.545,
+      "font_version": "Version 2.003W OFL"
+    },
+    {
+      "family": "Latin Modern Math",
+      "role": "math",
+      "css_variable": "math",
+      "source_path": "apps/journal/assets/fonts/latinmodern-math.otf",
+      "source_sha256": "6075562b771f8b82f0c179e363389684f2dd09de30038269e2628e504bd7be0f",
+      "source_bytes": 733736,
+      "href": "assets/web-fonts/latin-modern-math.b11060f37967c090.woff2",
+      "sha256": "b11060f37967c090457580275129d0d7da1d5fbfc82b04e78c91aa31977f547c",
+      "bytes": 391676,
+      "license_href": "assets/fonts/GUST-FONT-LICENSE.txt",
+      "license_sha256": "2bd69affc3da00715116f713f57eab9707e96daf3562ad0215987b15b9c16f73",
+      "font_display": "optional",
+      "tables": [
+        "CFF ",
+        "FFTM",
+        "GDEF",
+        "GPOS",
+        "GSUB",
+        "MATH",
+        "OS/2",
+        "cmap",
+        "head",
+        "hhea",
+        "hmtx",
+        "maxp",
+        "name",
+        "post"
+      ],
+      "table_sha256": {
+        "CFF ": "745ee09493abd9e99dcec97425bb06ca65bf67654cc3a2c7d5c0d00bd31523d1",
+        "FFTM": "e3d3d3b564a827cb0228c023fb573bb37b0dede0ae5ed64b26ec2433ba212ae6",
+        "GDEF": "dfdad8e49a7817aca3dffb09d78a6800935f2d3e9dddd86fd056d6e13a44f7a0",
+        "GPOS": "6927bc015ff6e54f6c15a44e9c5b32d8a310d4efc0e764c2b347289bb388001d",
+        "GSUB": "ff2809069b42950cfa7a5bfc22c66f364388f5cef724f8bd165a09259d0131ba",
+        "MATH": "b8afe417c20d5bb4684b01ace90afbdcd55a732073989cf5f371cdb1be025db4",
+        "OS/2": "a835fdc57874b0520a7da27b47bb20d52cbb58521895db706a38be1700488370",
+        "cmap": "0fa653c022fd1c5663d25c59669d7ff79ba73e50bf8843a64f451ff1fe67ecac",
+        "head": "ee5071e3e9cf9876b5267acd419807f4d6ec04e49d5a7c2c2c77547cf0bbbe07",
+        "hhea": "7ed35baac500731d5ab6c7d7a23ce596c351461786eb4b4be51cf9fac63bd4ed",
+        "hmtx": "1c17d0a71a0f6b0e4e9ba427c96947324ce2c7bbe8d0a62e0e844a768ef5ddea",
+        "maxp": "b518a088424724403b1c2a8b069945f033d79aba23a7b2f2232fd74065ca443e",
+        "name": "581b6e90ae32262683fe3651b85ed9f1bb6bfaa4fe3d89a65b2cb25c2e432a3e",
+        "post": "11737819b7900d3e122817d14116005f99c334a4f64e98651cf57ef08a9038e7"
+      },
+      "glyph_count": 4802,
+      "cmap_codepoints": 2045,
+      "units_per_em": 1000,
+      "zero_advance_em": 0.5,
+      "font_version": "Version 1.959"
+    }
+  ],
+  "encoding": {
+    "format": "WOFF2",
+    "subsetting": false,
+    "transformed_tables": [],
+    "head_exceptions": [
+      "checkSumAdjustment",
+      "flags bit 11"
+    ],
+    "tool_versions": {
+      "fonttools": "4.61.1",
+      "Brotli": "1.1.0",
+      "uharfbuzz": "0.52.0"
+    }
+  },
+  "calibration": {
+    "corpus_path": "tools/journal/font-corpus.json",
+    "corpus_sha256": "c6cbccb8bb38aceab057505dccddbb8b639ac7007c1a554497ddc83e8fc450f0",
+    "harfbuzz_version": "12.1.0",
+    "language": "ru",
+    "direction": "ltr",
+    "features": {
+      "kern": true,
+      "liga": true
+    },
+    "method": "s = sum(r_i)/sum(r_i^2); r_i = fallback_width_em/target_width_em; equal weight per shaped sample",
+    "vertical_metrics": "target hhea ascent, abs(descent), lineGap divided by target UPEM and size-adjust",
+    "scope": "normal style, weight 400, fixed corpus and exact source SHA256; residuals are measurements, not universal bounds",
+    "measurements": {
+      "display": [
+        {
+          "family": "Liberation Serif",
+          "alias": "Tuloma EB Garamond Fallback Liberation Serif",
+          "local_names": [
+            "Liberation Serif",
+            "LiberationSerif"
+          ],
+          "file": "liberation/LiberationSerif-Regular.ttf",
+          "sha256": "9caef765d2e891c10dd73658894f01e660fe0c1c83e0bda7d6edf561d8f623d4",
+          "font_version": "Version 2.1.5",
+          "units_per_em": 2048,
+          "target_units_per_em": 1000,
+          "fallback_advance_units": [
+            39489,
+            30722,
+            45437,
+            27729,
+            23401,
+            21025,
+            18481,
+            38861
+          ],
+          "target_advance_units": [
+            18341,
+            14026,
+            21170,
+            12709,
+            10762,
+            9518,
+            8245,
+            17758
+          ],
+          "size_adjust": "93.688635%",
+          "ascent_override": "107.483688%",
+          "descent_override": "31.807487%",
+          "line_gap_override": "0.000000%",
+          "relative_width_error_pct": [
+            -1.50593,
+            0.201127,
+            -1.814863,
+            -0.188683,
+            -0.528564,
+            1.052546,
+            2.539634,
+            0.109866
+          ],
+          "rms_relative_width_error_pct": 1.298396,
+          "max_abs_relative_width_error_pct": 2.539634
+        },
+        {
+          "family": "DejaVu Serif",
+          "alias": "Tuloma EB Garamond Fallback DejaVu Serif",
+          "local_names": [
+            "DejaVu Serif",
+            "DejaVuSerif"
+          ],
+          "file": "dejavu/DejaVuSerif.ttf",
+          "sha256": "8cb29f7db250ebb2551a6ce2c1e0bfd5a0eb520e9e233370db0493e82e1f36f7",
+          "font_version": "Version 2.37",
+          "units_per_em": 2048,
+          "target_units_per_em": 1000,
+          "fallback_advance_units": [
+            49920,
+            38911,
+            57268,
+            34899,
+            30069,
+            26397,
+            23622,
+            49522
+          ],
+          "target_advance_units": [
+            18341,
+            14026,
+            21170,
+            12709,
+            10762,
+            9518,
+            8245,
+            17758
+          ],
+          "size_adjust": "73.887026%",
+          "ascent_override": "136.289151%",
+          "descent_override": "40.331844%",
+          "line_gap_override": "0.000000%",
+          "relative_width_error_pct": [
+            -1.804904,
+            0.086796,
+            -2.404591,
+            -0.930531,
+            0.800858,
+            0.056914,
+            3.362793,
+            0.610279
+          ],
+          "rms_relative_width_error_pct": 1.66728,
+          "max_abs_relative_width_error_pct": 3.362793
+        }
+      ],
+      "serif": [
+        {
+          "family": "Liberation Serif",
+          "alias": "Tuloma PT Serif Fallback Liberation Serif",
+          "local_names": [
+            "Liberation Serif",
+            "LiberationSerif"
+          ],
+          "file": "liberation/LiberationSerif-Regular.ttf",
+          "sha256": "9caef765d2e891c10dd73658894f01e660fe0c1c83e0bda7d6edf561d8f623d4",
+          "font_version": "Version 2.1.5",
+          "units_per_em": 2048,
+          "target_units_per_em": 1000,
+          "fallback_advance_units": [
+            88515,
+            74676,
+            82866,
+            95975,
+            113316,
+            111354,
+            88035,
+            71926
+          ],
+          "target_advance_units": [
+            48036,
+            40243,
+            44793,
+            52182,
+            61396,
+            59823,
+            47597,
+            38136
+          ],
+          "size_adjust": "110.471106%",
+          "ascent_override": "94.051742%",
+          "descent_override": "25.889122%",
+          "line_gap_override": "0.000000%",
+          "relative_width_error_pct": [
+            -0.604027,
+            0.094324,
+            -0.21047,
+            -0.78984,
+            -0.443434,
+            0.405241,
+            -0.231248,
+            1.734796
+          ],
+          "rms_relative_width_error_pct": 0.747139,
+          "max_abs_relative_width_error_pct": 1.734796
+        },
+        {
+          "family": "DejaVu Serif",
+          "alias": "Tuloma PT Serif Fallback DejaVu Serif",
+          "local_names": [
+            "DejaVu Serif",
+            "DejaVuSerif"
+          ],
+          "file": "dejavu/DejaVuSerif.ttf",
+          "sha256": "8cb29f7db250ebb2551a6ce2c1e0bfd5a0eb520e9e233370db0493e82e1f36f7",
+          "font_version": "Version 2.37",
+          "units_per_em": 2048,
+          "target_units_per_em": 1000,
+          "fallback_advance_units": [
+            112141,
+            93439,
+            105567,
+            121781,
+            142434,
+            140618,
+            111505,
+            91091
+          ],
+          "target_advance_units": [
+            48036,
+            40243,
+            44793,
+            52182,
+            61396,
+            59823,
+            47597,
+            38136
+          ],
+          "size_adjust": "87.380508%",
+          "ascent_override": "118.905237%",
+          "descent_override": "32.730412%",
+          "line_gap_override": "0.000000%",
+          "relative_width_error_pct": [
+            -0.394756,
+            -0.934497,
+            0.554762,
+            -0.426579,
+            -1.017548,
+            0.289933,
+            -0.046185,
+            1.911911
+          ],
+          "rms_relative_width_error_pct": 0.88712,
+          "max_abs_relative_width_error_pct": 1.911911
+        }
+      ],
+      "sans": [
+        {
+          "family": "Liberation Sans",
+          "alias": "Tuloma PT Sans Fallback Liberation Sans",
+          "local_names": [
+            "Liberation Sans",
+            "LiberationSans"
+          ],
+          "file": "liberation/LiberationSans-Regular.ttf",
+          "sha256": "bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3",
+          "font_version": "Version 2.1.5",
+          "units_per_em": 2048,
+          "target_units_per_em": 1000,
+          "fallback_advance_units": [
+            32389,
+            46254,
+            30548,
+            42653,
+            35581,
+            71361,
+            49769,
+            56075
+          ],
+          "target_advance_units": [
+            14983,
+            21192,
+            13708,
+            18433,
+            16016,
+            31968,
+            22808,
+            25389
+          ],
+          "size_adjust": "92.365416%",
+          "ascent_override": "110.214412%",
+          "descent_override": "29.881314%",
+          "line_gap_override": "0.000000%",
+          "relative_width_error_pct": [
+            -2.50593,
+            -1.563358,
+            0.505106,
+            4.359742,
+            0.194418,
+            0.675756,
+            -1.5873,
+            -0.389957
+          ],
+          "rms_relative_width_error_pct": 1.973331,
+          "max_abs_relative_width_error_pct": 4.359742
+        },
+        {
+          "family": "DejaVu Sans",
+          "alias": "Tuloma PT Sans Fallback DejaVu Sans",
+          "local_names": [
+            "DejaVu Sans",
+            "DejaVuSans"
+          ],
+          "file": "dejavu/DejaVuSans.ttf",
+          "sha256": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+          "font_version": "Version 2.37",
+          "units_per_em": 2048,
+          "target_units_per_em": 1000,
+          "fallback_advance_units": [
+            37874,
+            53328,
+            34869,
+            43793,
+            40618,
+            81858,
+            56610,
+            62335
+          ],
+          "target_advance_units": [
+            14983,
+            21192,
+            13708,
+            18433,
+            16016,
+            31968,
+            22808,
+            25389
+          ],
+          "size_adjust": "81.887577%",
+          "ascent_override": "124.316781%",
+          "descent_override": "33.704746%",
+          "line_gap_override": "0.000000%",
+          "relative_width_error_pct": [
+            1.071909,
+            0.617013,
+            1.707614,
+            -5.005875,
+            1.403407,
+            2.384387,
+            -0.75834,
+            -1.830984
+          ],
+          "rms_relative_width_error_pct": 2.266243,
+          "max_abs_relative_width_error_pct": 5.005875
+        }
+      ]
+    }
+  }
+}

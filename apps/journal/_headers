@@ -1,0 +1,13 @@
+# HTML and unversioned assets must revalidate; immutable applies only to
+# content-addressed WOFF2 files and the generated content-addressed font CSS.
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/web-fonts/*.woff2
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+  Content-Type: font/woff2
+
+/assets/web-fonts/fonts.*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

@@ -3,6 +3,7 @@ import hashlib
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+import re
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,6 +17,7 @@ class Page(HTMLParser):
         self.links = []
         self.math = []
         self.tags = set()
+        self.font_preloads = []
         self.feed(path.read_text())
         self.close()
 
@@ -28,6 +30,8 @@ class Page(HTMLParser):
             self.ids.add(identifier)
         if tag == "math":
             self.math.append(attrs.get("display", "inline"))
+        if tag == "link" and attrs.get("rel") == "preload" and attrs.get("as") == "font":
+            self.font_preloads.append(attrs)
         for key in ("href", "src"):
             if key in attrs:
                 self.links.append(attrs[key])
@@ -38,6 +42,30 @@ def main():
     expected = {"index.html", "los.html", "geometry-dot-product.html", "geometry-orientation.html",
                 "geometry-robust-predicates.html", "laboratory.html", "rust-smoke.html"}
     assert expected <= pages.keys()
+    # Public font URLs/preloads must agree with the verified content hashes.
+    # This catches a valid-looking stylesheet that still downloads old TTFs,
+    # an absent Cyrillic face, or a preload which cannot be reused by CSS.
+    font_manifest = json.loads((DIST / "assets/web-fonts/manifest.json").read_text())
+    font_css = DIST / font_manifest["css_href"]
+    assert hashlib.sha256(font_css.read_bytes()).hexdigest() == font_manifest["css_sha256"]
+    assert (DIST / "_headers").read_bytes() == (ROOT / "apps/journal/_headers").read_bytes()
+    for filename, page in pages.items():
+        if filename == "rust-smoke.html":
+            continue  # Intentionally uses only system-ui and no journal CSS.
+        expected_fonts = [entry for entry in font_manifest["preload"]
+                          if entry["role"] != "math" or filename != "index.html"]
+        assert {p["href"] for p in page.font_preloads} == {f["href"] for f in expected_fonts}, filename
+        assert font_manifest["css_href"] in page.links, filename
+        for preload in page.font_preloads:
+            assert preload.get("crossorigin") == "anonymous", filename
+            assert preload.get("type") == "font/woff2", filename
+        assert not any(href.endswith((".ttf", ".otf")) for href in page.links), filename
+    for font in font_manifest["fonts"]:
+        asset = DIST / font["href"]
+        assert asset.read_bytes().startswith(b"wOF2"), font["family"]
+        assert hashlib.sha256(asset.read_bytes()).hexdigest() == font["sha256"], font["family"]
+        assert font["sha256"][:16] in asset.name, asset.name
+        assert font["font_display"] == "optional", font["family"]
     for filename, page in pages.items():
         for href in page.links:
             url = urlsplit(href)
@@ -74,6 +102,17 @@ def main():
     assert {"tuloma-orientation-lab", "tuloma-numerics-lab", "tuloma-los-orientation"} <= pages["laboratory.html"].tags
     for slug in ("geometry-orientation", "geometry-robust-predicates", "laboratory"):
         assert "assets/orientation.js" in pages[slug + ".html"].links
+        html = (DIST / (slug + ".html")).read_text()
+        snapshots = [json.loads(value) for value in re.findall(
+            r'<script type="application/json" data-orientation-snapshot>(.*?)</script>', html, re.S)]
+        hosts = pages[slug + ".html"].tags & {
+            "tuloma-orientation-lab", "tuloma-numerics-lab", "tuloma-los-orientation"}
+        assert {s["widget"] for s in snapshots} == hosts, f"Missing initial widget shell: {slug}"
+        assert html.count('<template shadowrootmode="open">') == len(hosts), slug
+        for snapshot in snapshots:
+            assert snapshot["version"] == 1 and snapshot["evaluations"], slug
+            for relative, expected_hash in snapshot["sources"].items():
+                assert hashlib.sha256((DIST / relative).read_bytes()).hexdigest() == expected_hash, (slug, relative)
     assert (DIST / "assets/orientation.py").read_bytes() == (ROOT / "packages/tuloma-reference/src/tuloma_reference/orientation.py").read_bytes()
     orientation = json.loads((DIST / "assets/orientation-manifest.json").read_text())
     digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
@@ -101,7 +140,7 @@ def main():
         assert hashlib.sha256(wheel.read_bytes()).hexdigest() == native["sha256"]
         assert (DIST / "assets/native-smoke.py").is_file()
         assert (runtime / lock["micropip"]["file_name"]).is_file()
-    print("Verified journal routes, anchors, articles, PDFs, Python, orientation WASM/source hashes and runtime assets.")
+    print("Verified journal routes, anchors, PDFs, web fonts/preloads, initial widget shells, WASM/source hashes and runtime assets.")
 
 
 if __name__ == "__main__":

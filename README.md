@@ -58,13 +58,14 @@ scene.height(0.5)  # NotImplementedError until implemented in Rust
 Четыре статьи редактируются в `apps/journal/articles/*.typ`: видимость на профиле,
 скалярное произведение, ориентированный определитель и устойчивые предикаты.
 Для локальной сборки
-установите Typst CLI **0.15.1** и Python **3.12**. Команды выполняются из корня
+установите Typst CLI **0.15.1**, Python **3.12** и Node.js **24**. Команды выполняются из корня
 репозитория. [Готовые бинарники Typst для Linux, macOS и Windows](https://github.com/typst/typst/releases/tag/v0.15.1)
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r tools/journal/requirements.txt
+npm ci --ignore-scripts --no-audit --prefix tools/journal/ssr
 typst --version
 ./build.sh
 python -m http.server 8000 --bind 127.0.0.1 --directory dist
@@ -79,6 +80,13 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 Первая полная сборка скачивает закреплённую версию Pyodide и NumPy. Следующие
 сборки используют проверенный кэш. Вычисления выполняются в браузере.
 [Инструкция по рукописям, формулам и перекрёстным ссылкам](apps/journal/README.md)
+
+Веб-шрифты WOFF2 и измеренные метрики запасных гарнитур хранятся в репозитории;
+обычная сборка проверяет их хеши и не требует FontTools или системных шрифтов.
+Исходные TTF/OTF используются для PDF. [Политика шрифтов и воспроизводимость](tools/journal/fonts.md).
+Начальные состояния интерактивов генерируются из тех же клиентских шаблонов
+и Rust/WASM, чтобы ожидание JavaScript и ядра не меняло высоту примеров.
+[Сценарии проверки устойчивости вёрстки](tools/journal/layout-qa.md).
 
 ## Ориентированный определитель
 

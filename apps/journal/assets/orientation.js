@@ -19,6 +19,29 @@ const clonePoints = points => points.map(point => ({ ...point }));
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 let instanceCount = 0;
 
+// A build-time snapshot is a transcript of this same WASM kernel, not another
+// predicate implementation. Keys identify the exact stored binary64 inputs,
+// including signed zero. It cannot answer a query absent from that transcript.
+export const snapshotKey = points => points.flatMap(point => [point.x, point.y])
+  .map(value => Object.is(value, -0) ? '-0' : String(value)).join('|');
+
+export const stringifySnapshot = value => JSON.stringify(value, (_key, item) => typeof item === 'number' && (!Number.isFinite(item) || Object.is(item, -0))
+  ? { binary64: Object.is(item, -0) ? '-0' : String(item) } : item);
+export const parseSnapshot = text => JSON.parse(text, (_key, item) => item && typeof item === 'object' && Object.keys(item).length === 1 && typeof item.binary64 === 'string'
+  ? ({ '-0': -0, Infinity: Infinity, '-Infinity': -Infinity, NaN: NaN })[item.binary64] : item);
+
+export function createSnapshotKernel(snapshot) {
+  if (snapshot?.version !== 1 || !Array.isArray(snapshot.evaluations)) throw new Error('Неверный формат исходного примера.');
+  const evaluations = new Map(snapshot.evaluations.map(({ points, result }) => [snapshotKey(points), result]));
+  return {
+    evaluate(...points) {
+      const result = evaluations.get(snapshotKey(points));
+      if (!result) throw new Error('Для изменённых координат необходимо вычислительное ядро.');
+      return result;
+    },
+  };
+}
+
 function fmt(value, digits = false) {
   if (value === null || value === undefined) return 'не представимо';
   if (Number.isNaN(value)) return 'NaN';
@@ -80,6 +103,7 @@ const commonStyles = css`
   input[type='range'] { width: 100%; min-height: 28px; accent-color: var(--o-blue); margin: .2rem 0; }
   input[type='checkbox'] { accent-color: var(--o-blue); min-width: 17px; min-height: 17px; }
   fieldset { min-width: 0; padding: .7rem .75rem; border: 1px solid var(--o-line); margin: .7rem 0 0; }
+  fieldset.body { border: 0; margin: 0; min-inline-size: 0; }
   legend { font-size: .81rem; padding-inline: .3rem; }
   .point-inputs { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr) minmax(0, 1fr); gap: .4rem .6rem; align-items: end; }
   .point-name { align-self: center; color: var(--o-blue); font: italic 1.15rem var(--serif, Georgia, serif); }
@@ -95,6 +119,13 @@ const commonStyles = css`
   .result p:first-child { margin-top: 0; }
   .result p:last-child { margin-bottom: 0; }
   .status { padding: 1rem 1.1rem; color: var(--o-muted); }
+  .kernel-status { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .7rem; padding: .65rem 1.1rem; border-bottom: 1px solid var(--o-line); color: var(--o-muted); font-size: .8rem; }
+  .status-copy { display: grid; }
+  .status-message { grid-area: 1 / 1; visibility: hidden; margin: 0; }
+  .status-message.is-visible { visibility: visible; }
+  .kernel-retry { visibility: hidden; }
+  .kernel-retry.is-visible { visibility: visible; }
+  [data-orientation-ssr] { display: contents; }
   ::slotted(img) { display: block; width: 100%; height: auto; }
   ::slotted(p) { font-size: .84rem; }
   .error { border-left: 3px solid var(--o-red); background: var(--accent-soft, #f6e8e0); }
@@ -107,6 +138,7 @@ const commonStyles = css`
   svg .grid-line { stroke: var(--chart-grid, #e9e4da); stroke-width: 1; }
   svg .axis { stroke: var(--o-muted); stroke-width: 1; }
   svg .point { cursor: grab; touch-action: none; }
+  svg .point[aria-disabled='true'] { cursor: default; touch-action: auto; }
   svg .point:active { cursor: grabbing; }
   svg .point:focus-visible { outline: none; stroke: var(--o-accent); stroke-width: 4; }
   figcaption { font-size: .77rem; color: var(--o-muted); margin: .35rem 0 .2rem; }
@@ -131,6 +163,7 @@ class OrientationWidget extends LitElement {
     kernel: { state: true },
     loadError: { state: true },
     inputError: { state: true },
+    loading: { state: true },
   };
   static styles = commonStyles;
 
@@ -139,12 +172,65 @@ class OrientationWidget extends LitElement {
     this.kernel = null;
     this.loadError = '';
     this.inputError = '';
+    this.loading = false;
+    this.staticKernel = null;
+    this.staticState = null;
     this.instanceId = `orientation-${++instanceCount}`;
   }
 
   connectedCallback() {
+    // Browsers without native DSD keep the ordinary image until this module
+    // arrives. Adopt the inert template before upgrading, so a slow/failed
+    // WASM request still leaves the complete static example in those browsers.
+    if (!this.shadowRoot) {
+      const template = this.querySelector(':scope > template[shadowrootmode="open"]');
+      if (template) {
+        this.attachShadow({ mode: 'open' }).append(template.content.cloneNode(true));
+        template.remove();
+      }
+    }
+    const snapshot = this.shadowRoot?.querySelector('script[data-orientation-snapshot]');
+    if (snapshot && !this.staticKernel) {
+      try { this.setSnapshot(parseSnapshot(snapshot.textContent)); }
+      catch (error) { this.loadError = error.message; }
+    }
+    this.serverShell = this.shadowRoot?.querySelector('[data-orientation-ssr]');
     super.connectedCallback();
     if (!this.kernel && !this.loading) this.initialize();
+  }
+
+  setSnapshot(snapshot) {
+    const state = stringifySnapshot(this.snapshotState());
+    if (snapshot.state !== state) throw new Error('Исходный пример не соответствует версии компонента.');
+    this.staticKernel = createSnapshotKernel(snapshot);
+    this.staticState = state;
+  }
+
+  get displayKernel() {
+    return this.kernel || (this.staticState === stringifySnapshot(this.snapshotState()) ? this.staticKernel : null);
+  }
+
+  get kernelState() { return this.kernel ? 'ready' : this.loadError ? 'error' : this.loading ? 'pending' : 'static'; }
+
+  update(changedProperties) {
+    // DSD is already visible before this module arrives. Replace its identical
+    // initial tree and render Lit's interactive tree in one synchronous update;
+    // never clear it in connectedCallback or wait for a second animation frame.
+    let openDetails, focusedIndex = -1;
+    if (this.serverShell) {
+      openDetails = [...this.serverShell.querySelectorAll('details')].map(details => details.open);
+      focusedIndex = [...this.serverShell.querySelectorAll('a, summary')].indexOf(this.shadowRoot.activeElement);
+      this.serverShell.remove();
+      this.serverShell = null;
+      this.shadowRoot.querySelector('script[data-orientation-snapshot]')?.remove();
+    }
+    this.setAttribute('data-kernel-state', this.kernelState);
+    this.setAttribute('aria-busy', String(this.loading));
+    super.update(changedProperties);
+    // Read-only disclosures and links work before JS. Keep an already opened
+    // explanation and keyboard focus when attaching the interactive handlers.
+    if (openDetails) [...this.renderRoot.querySelectorAll('details')].forEach((details, index) => { details.open = openDetails[index]; });
+    if (focusedIndex >= 0) this.renderRoot.querySelectorAll('a, summary')[focusedIndex]?.focus({ preventScroll: true });
   }
 
   async initialize() {
@@ -156,9 +242,17 @@ class OrientationWidget extends LitElement {
   }
 
   renderPending() {
-    if (this.loadError) return html`<div class="status error" role="alert"><strong>Вычислительное ядро не загрузилось.</strong><p>${this.loadError}</p><p>Интерактивные результаты недоступны. Ниже остаётся статическая схема.</p><slot></slot><button @click=${this.initialize}>Повторить загрузку</button></div>`;
-    if (!this.kernel) return html`<p class="status" role="status">Загружается вычислительное ядро Rust / WebAssembly…</p>`;
-    return nothing;
+    const state = this.kernelState;
+    const messages = [
+      ['static', 'Исходный пример рассчитан заранее. Для изменения данных нужен JavaScript.'],
+      ['pending', 'Показан исходный пример. Загружается вычислительное ядро.'],
+      ['ready', 'Ядро готово. Изменяйте координаты и проверяйте результат.'],
+      ['error', 'Ядро недоступно. Сохранён исходный пример; изменение данных отключено.'],
+    ];
+    // All four phrases participate in this small grid's intrinsic sizing. Only
+    // the current phrase is visible/read aloud, so even a failed request cannot
+    // push the article down. No fixed height is guessed for the whole widget.
+    return html`<div class="kernel-status" data-state=${state} role="status" aria-live="polite"><div class="status-copy">${messages.map(([name, message]) => html`<p class=${`status-message${state === name ? ' is-visible' : ''}`} aria-hidden=${String(state !== name)}>${message}</p>`)}</div><button class=${`kernel-retry${state === 'error' ? ' is-visible' : ''}`} ?disabled=${state !== 'error'} aria-hidden=${String(state !== 'error')} title=${this.loadError || 'Повторить загрузку вычислительного ядра'} @click=${this.initialize}>Повторить</button></div>`;
   }
 
   renderError() {
@@ -193,6 +287,8 @@ class TulomaOrientationLab extends OrientationWidget {
     this.factor = 1;
     this.inputError = '';
   }
+
+  snapshotState() { return { points: this.points, factor: this.factor, epsilon: this.epsilon, delta: this.delta }; }
 
   setCoordinate(index, axis, value) {
     if (!Number.isFinite(value) || Math.abs(value) > 50) {
@@ -235,7 +331,7 @@ class TulomaOrientationLab extends OrientationWidget {
   }
 
   beginDrag(event, index) {
-    if (event.button !== 0) return;
+    if (!this.kernel || event.button !== 0) return;
     this.dragging = { index, pointerId: event.pointerId };
     this.dragView = this.view();
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -243,7 +339,7 @@ class TulomaOrientationLab extends OrientationWidget {
   }
 
   moveDrag(event) {
-    if (!this.dragging || event.pointerId !== this.dragging.pointerId) return;
+    if (!this.kernel || !this.dragging || event.pointerId !== this.dragging.pointerId) return;
     const canvas = event.currentTarget;
     const ctm = canvas.getScreenCTM();
     if (!ctm) return;
@@ -258,7 +354,7 @@ class TulomaOrientationLab extends OrientationWidget {
 
   moveKeyboard(event, index) {
     const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
-    if (!directions[event.key]) return;
+    if (!this.kernel || !directions[event.key]) return;
     event.preventDefault();
     const amount = event.shiftKey ? 1 : .25;
     const [dx, dy] = directions[event.key];
@@ -299,27 +395,27 @@ class TulomaOrientationLab extends OrientationWidget {
       ${xticks.filter(x => x !== 0).map(x => svg`<text class="axis-text" x=${X(x)} y=${axisY + 14} text-anchor="middle">${x}</text>`)}
       ${yticks.filter(y => y !== 0).map(y => svg`<text class="axis-text" x=${axisX - 7} y=${Y(y) + 4} text-anchor="end">${y}</text>`)}
       <text x="497" y=${axisY - 7}>x</text><text x=${axisX + 8} y="25">y ↑</text>
-      ${this.points.map((point, index) => svg`<circle class="point" cx=${X(point.x)} cy=${Y(point.y)} r="9" fill=${index === 2 ? color : 'var(--o-blue)'} stroke="white" stroke-width="2" tabindex="0" role="button" aria-label=${`Точка ${pointNames[index]}: x ${point.x}, y ${point.y}. Стрелки перемещают на 0,25; Shift и стрелки — на 1.`} @pointerdown=${event => this.beginDrag(event, index)} @keydown=${event => this.moveKeyboard(event, index)} /><text x=${X(point.x) + (index === 0 ? -13 : 13)} y=${Y(point.y) + (index === 0 ? 20 : -10)} text-anchor=${index === 0 ? 'end' : 'start'}>${pointNames[index]}</text>`)}
+      ${this.points.map((point, index) => svg`<circle class="point" cx=${X(point.x)} cy=${Y(point.y)} r="9" fill=${index === 2 ? color : 'var(--o-blue)'} stroke="white" stroke-width="2" tabindex=${this.kernel ? 0 : -1} role="button" aria-disabled=${String(!this.kernel)} aria-label=${`Точка ${pointNames[index]}: x ${point.x}, y ${point.y}. Стрелки перемещают на 0,25; Shift и стрелки — на 1.`} @pointerdown=${event => this.beginDrag(event, index)} @keydown=${event => this.moveKeyboard(event, index)} /><text x=${X(point.x) + (index === 0 ? -13 : 13)} y=${Y(point.y) + (index === 0 ? 20 : -10)} text-anchor=${index === 0 ? 'end' : 'start'}>${pointNames[index]}</text>`)}
       ${result.degenerate ? svg`<text x="260" y="407" text-anchor="middle" style="fill:var(--o-muted);font-size:12px">При p = q направление и полуплоскости не заданы</text>` : svg`<text x="30" y="407" style="fill:var(--o-green);font-size:12px">+ левая полуплоскость</text><text x="490" y="407" text-anchor="end" style="fill:var(--o-red);font-size:12px">− правая полуплоскость</text>`}
     </svg>`;
   }
 
   render() {
     let result;
-    if (this.kernel) { try { result = this.kernel.evaluate(...this.points); } catch (error) { return html`<div class="shell"><p class="status error" role="alert">${error.message}</p></div>`; } }
+    if (this.displayKernel) { try { result = this.displayKernel.evaluate(...this.points); } catch (error) { return html`<div class="shell"><p class="status error" role="alert">${error.message}</p></div>`; } }
     const nearD = result?.detApprox != null && Math.abs(result.detApprox) <= this.epsilon;
     const nearDistance = result?.signedDistance != null && Math.abs(result.signedDistance) <= this.delta;
     return html`<section class="shell" aria-label="Лаборатория ориентации">
       <header class="heading"><span class="eyebrow">Опыт 01 · Геометрия</span><h3>Где находится точка?</h3><p class="intro">Перемещайте точки и наблюдайте за знаком. В модели y направлена вверх; экранное отражение применяется только к рисунку.</p></header>
       ${this.renderPending()}
-      ${result ? html`<div class="body">
+      ${result ? html`<fieldset class="body" ?disabled=${!this.kernel}>
         <figure>${this.draw(result)}<figcaption>Обе оси имеют одинаковый масштаб. Стрелка n показывает направление левой нормали; её длина условная. Перетаскивание и стрелки дают шаг ¼; числовые поля допускают другие значения.</figcaption></figure>
         <div class="metrics" aria-live="polite" aria-atomic="true"><div class="metric"><span class="metric-label">Положение r</span><strong>${result.degenerate ? 'Нет направления' : sideName(result.sign)}</strong></div><div class="metric"><span class="metric-label">Детерминант D ≈</span><strong class="number">${fmt(result.detApprox)}</strong></div><div class="metric"><span class="metric-label">Площадь |D| / 2 ≈</span><strong class="number">${fmt(result.areaApprox == null ? null : Math.abs(result.areaApprox))}</strong></div><div class="metric"><span class="metric-label">Расстояние со знаком ≈</span><strong class="number">${result.degenerate ? 'не определено' : fmt(result.signedDistance)}</strong></div></div>
         <div class="result" data-kind=${result.degenerate ? 'unknown' : result.sign > 0 ? 'positive' : result.sign < 0 ? 'negative' : 'zero'}>${result.degenerate ? html`<strong>p = q: направленная прямая не задана.</strong> Определитель тройки равен нулю, но «слева» и «справа» здесь не определены.` : result.sign === 0 ? html`<strong>Коллинеарность.</strong> ${result.onSegment ? 'Точка r принадлежит замкнутому отрезку pq.' : 'Точка r находится на продолжении, вне отрезка pq.'}` : html`<strong>Знак ${signText(result.sign)} подтверждён.</strong> ${pathName(result.path)}. Длины и площади показаны приближённо; классификация использует точный знак сохранённых координат.`}</div>
         <div class="grid rule"><div class="controls"><h4>Координаты</h4><div class="point-inputs">${this.points.map((point, index) => html`<span class="point-name">${pointNames[index]}</span>${['x', 'y'].map(axis => html`<label><span>${pointNames[index]}.${axis}</span><input type="number" min="-50" max="50" step="any" .value=${String(point[axis])} @change=${event => this.setCoordinate(index, axis, event.target.valueAsNumber)} /></label>`)}`)}</div></div><div class="controls"><h4>Проверьте особые случаи</h4><div class="row"><button @click=${() => this.preset('swap')}>Поменять p и q</button><button @click=${() => this.preset('collinear')}>Построить середину</button><button @click=${() => this.preset('extension')}>Продлить до t = 1,5</button><button @click=${() => this.preset('coincident')}>Совместить p и q</button><button @click=${() => this.preset('reset')}>Исходный пример</button></div><p class="note">Ноль не сообщает, находится ли точка между концами. Принадлежность отрезку проверяется отдельно. На произвольных дробных входах построение середины или продолжения может округлиться; показан знак сохранённых координат.</p></div></div>
         <fieldset><legend>Два разных смысла «почти на прямой»</legend><div class="row spread"><button @click=${() => this.preset('tolerance')}>Начать опыт с допусками</button><span class="small muted">Единицы длины условные</span></div><label class="rule"><span>Растянуть pq, сохраняя направление: ×${fmt(this.factor)}</span><input type="range" min="0.5" max="4" step="0.5" .value=${String(this.factor)} ?disabled=${result.degenerate} @input=${event => this.stretch(event.target.valueAsNumber)} /></label><div class="two-inputs"><label><span>Порог ε для |D|, ед.²</span><input type="number" min="0" max="100" step="any" .value=${String(this.epsilon)} @change=${event => { const value = event.target.valueAsNumber; if (Number.isFinite(value) && value >= 0) this.epsilon = value; }} /></label><label><span>Допуск δ к расстоянию, ед.</span><input type="number" min="0" max="100" step="any" .value=${String(this.delta)} @change=${event => { const value = event.target.valueAsNumber; if (Number.isFinite(value) && value >= 0) this.delta = value; }} /></label></div><p class="small"><strong>|D| ≤ ε:</strong> ${result.degenerate ? 'не применяем' : nearD ? 'попадает в порог' : 'вне порога'}. <strong>|d| ≤ δ:</strong> ${result.degenerate ? 'не определено' : nearDistance ? 'в полосе допуска' : 'вне полосы'}.</p><p class="note">При растяжении pq детерминант меняется вместе с длиной основания; расстояние до той же прямой сохраняется в точной геометрии. Эти приближённые сравнения иллюстрируют геометрический допуск и не заменяют предикат ориентации.</p></fieldset>
         ${this.renderError()}
-      </div>${this.renderFooter()}` : nothing}
+      </fieldset>${this.renderFooter()}` : nothing}
     </section>`;
   }
 }
@@ -365,6 +461,8 @@ class TulomaNumericsLab extends OrientationWidget {
     }
   }
 
+  snapshotState() { return { presetName: this.presetName, exponent: this.exponent, permutation: this.permutation, basePoints: this.basePoints, ulpCount: this.ulpCount }; }
+
   selectPreset(name) { this.presetName = name; this.basePoints = this.makePoints(); this.ulpCount = 0; this.permutation = 'pqr'; this.inputError = ''; }
   setExponent(value) { this.exponent = value; this.basePoints = this.makePoints(); this.ulpCount = 0; this.inputError = ''; }
   orderedPoints() { return permutations.find(item => item.key === this.permutation).order.map(index => this.basePoints[index]); }
@@ -402,7 +500,7 @@ class TulomaNumericsLab extends OrientationWidget {
 
   localMap(points) {
     const key = points.flatMap(point => [point.x, point.y]).join('|');
-    if (this.mapCache?.key === key) return this.mapCache;
+    if (this.mapCache?.key === key && this.mapCache.kernel === this.displayKernel) return this.mapCache;
     const neighbors = value => {
       const values = [value];
       for (let i = 0; i < 4; i++) values.unshift(nextDown(values[0]));
@@ -414,12 +512,12 @@ class TulomaNumericsLab extends OrientationWidget {
     for (let row = 0; row < 9; row++) for (let column = 0; column < 9; column++) {
       const x = xs[column], y = ys[8 - row];
       if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
-      const value = this.kernel.evaluate(points[0], points[1], { x, y });
+      const value = this.displayKernel.evaluate(points[0], points[1], { x, y });
       const naive = numberSign(value.naive);
       if (naive !== value.sign) mismatch++;
       cells.push({ row, column, naive, exact: value.sign });
     }
-    this.mapCache = { key, cells, mismatch };
+    this.mapCache = { key, cells, mismatch, kernel: this.displayKernel };
     return this.mapCache;
   }
 
@@ -440,13 +538,13 @@ class TulomaNumericsLab extends OrientationWidget {
 
   render() {
     let result, points = this.orderedPoints(), evaluationError = '';
-    if (this.kernel) { try { result = this.kernel.evaluate(...points); } catch (error) { evaluationError = `${error.code || 'Ошибка'}: ${error.message}`; } }
+    if (this.displayKernel) { try { result = this.displayKernel.evaluate(...points); } catch (error) { evaluationError = `${error.code || 'Ошибка'}: ${error.message}`; } }
     const naiveMatches = result && numberSign(result.naive) === result.sign;
     const map = result ? this.localMap(points) : null;
     return html`<section class="shell" aria-label="Численный микроскоп orient2d">
       <header class="heading"><span class="eyebrow">Опыт 02 · Численный микроскоп</span><h3>Когда формула теряет знак</h3><p class="intro">Эталон вычисляет точную дробь для входных binary64. Сравнение включает наивную арифметику, одну FMA и реальный путь надёжного ядра.</p></header>
       ${this.renderPending()}
-      ${this.kernel ? html`<div class="body">
+      ${this.displayKernel ? html`<fieldset class="body" ?disabled=${!this.kernel}>
         <label><span>Сценарий</span><select aria-label="Сценарий" .value=${this.presetName} @change=${event => this.selectPreset(event.target.value)}>${numericalPresets.map(([key, name]) => html`<option value=${key}>${name}</option>`)}</select></label>
         ${['integer', 'normalized'].includes(this.presetName) ? html`<label class="rule"><span>Показатель k: ${this.exponent} · n = 2ᵏ</span><input type="range" min="25" max="30" step="1" .value=${String(this.exponent)} @input=${event => this.setExponent(event.target.valueAsNumber)} /></label>` : nothing}
         <p class="note">${this.explanation()}</p>
@@ -460,7 +558,7 @@ class TulomaNumericsLab extends OrientationWidget {
           <details><summary>Сохранённые входы и числовые значения</summary><div class="table-wrap"><table><caption>17 значащих десятичных цифр однозначно идентифицируют эти binary64; это не исходные рациональные числа до округления.</caption><thead><tr><th>Аргумент</th><th>x</th><th>y</th></tr></thead><tbody>${points.map((point, index) => html`<tr><th scope="row">${index + 1}: ${this.permutation[index]}</th><td class="number">${fmt(point.x, true)}</td><td class="number">${fmt(point.y, true)}</td></tr>`)}</tbody></table></div><p class="small">D ≈ <code>${fmt(result.detApprox, true)}</code>; площадь ≈ <code>${fmt(result.areaApprox == null ? null : Math.abs(result.areaApprox), true)}</code>. Эти приближения могут округлиться к нулю или оказаться вне диапазона, хотя знак существует.</p><p class="small">Значение <code>robust::orient2d</code> служит носителем знака. Оно не обещает точного D. Вне численного профиля carrier отсутствует, а точная классификация получается через fallback.</p></details>
         ` : html`<p class="result error" role="alert">${evaluationError}</p>`}
         ${this.renderError()}
-      </div>${this.renderFooter()}` : nothing}
+      </fieldset>${this.renderFooter()}` : nothing}
     </section>`;
   }
 }
@@ -479,6 +577,7 @@ class TulomaLosOrientation extends OrientationWidget {
   }
 
   terrain() { return [{ x: -20, y: 0 }, { x: 0, y: 0 }, { x: this.peakX, y: this.peakH }, { x: 120, y: 0 }]; }
+  snapshotState() { return { peakX: this.peakX, peakH: this.peakH, touchBlocks: this.touchBlocks, unknown: this.unknown, observer: this.observer, target: this.target }; }
   losHeight(x) { return 2 + .1 * x; }
 
   setPreset(name) {
@@ -496,14 +595,14 @@ class TulomaLosOrientation extends OrientationWidget {
   evaluateProfile() {
     const points = this.terrain(), a = this.observer, b = this.target;
     const candidates = points.filter(p => p.x >= a.x && p.x <= b.x).map(point => {
-      const result = this.kernel.evaluate(a, b, point);
+      const result = this.displayKernel.evaluate(a, b, point);
       return { x: point.x, sign: result.sign, gap: result.verticalGap, type: 'Узел профиля', path: result.path };
     });
     for (const endpoint of [a, b]) {
       if (points.some(point => point.x === endpoint.x)) continue;
       const index = points.findIndex((point, i) => i + 1 < points.length && point.x < endpoint.x && points[i + 1].x > endpoint.x);
       if (index < 0) continue;
-      const result = this.kernel.evaluate(points[index], points[index + 1], endpoint);
+      const result = this.displayKernel.evaluate(points[index], points[index + 1], endpoint);
       candidates.push({ x: endpoint.x, sign: -result.sign, gap: result.verticalGap === null ? null : -result.verticalGap, type: 'Обрезка у границы AB', path: result.path });
     }
     candidates.sort((l, r) => l.x - r.x);
@@ -512,14 +611,14 @@ class TulomaLosOrientation extends OrientationWidget {
   }
 
   beginPeak(event) {
-    if (event.button !== 0) return;
+    if (!this.kernel || event.button !== 0) return;
     this.draggingPeak = event.pointerId;
     event.currentTarget.setPointerCapture(event.pointerId);
     event.preventDefault();
   }
 
   movePeak(event) {
-    if (this.draggingPeak !== event.pointerId) return;
+    if (!this.kernel || this.draggingPeak !== event.pointerId) return;
     const matrix = event.currentTarget.getScreenCTM();
     if (!matrix) return;
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
@@ -528,7 +627,7 @@ class TulomaLosOrientation extends OrientationWidget {
   }
 
   peakKey(event) {
-    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    if (!this.kernel || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
     event.preventDefault();
     if (event.key === 'ArrowLeft') this.peakX = clamp(this.peakX - (event.shiftKey ? 10 : 1), 10, 110);
     if (event.key === 'ArrowRight') this.peakX = clamp(this.peakX + (event.shiftKey ? 10 : 1), 10, 110);
@@ -557,19 +656,19 @@ class TulomaLosOrientation extends OrientationWidget {
       ${this.unknown ? svg`<rect x=${X(30)} y="35" width=${X(55) - X(30)} height="229" fill="var(--o-panel)" opacity=".82" /><rect x=${X(30)} y="35" width=${X(55) - X(30)} height="229" fill=${`url(#${id}-unknown)`} /><text x=${X(42.5)} y="70" text-anchor="middle" style="font-size:11px">NoData</text>` : nothing}
       <circle cx=${X(0)} cy=${Y(this.observer.y)} r="5" fill="var(--o-blue)" /><text x=${X(0) - 11} y=${Y(this.observer.y) - 11}>A</text>
       <circle cx=${X(80)} cy=${Y(this.target.y)} r="5" fill="var(--o-blue)" /><text x=${X(80) + 8} y=${Y(this.target.y) - 8}>B</text>
-      <circle class="point" cx=${X(this.peakX)} cy=${Y(this.peakH)} r="8" fill="var(--o-accent)" stroke="white" stroke-width="2" tabindex="0" role="button" aria-label=${`Вершина P: дальность ${this.peakX} м, высота ${this.peakH} м. Стрелки меняют координаты.`} @pointerdown=${this.beginPeak} @keydown=${this.peakKey} /><text x=${X(this.peakX) + 12} y=${Y(this.peakH) - 10}>P</text>
+      <circle class="point" cx=${X(this.peakX)} cy=${Y(this.peakH)} r="8" fill="var(--o-accent)" stroke="white" stroke-width="2" tabindex=${this.kernel ? 0 : -1} role="button" aria-disabled=${String(!this.kernel)} aria-label=${`Вершина P: дальность ${this.peakX} м, высота ${this.peakH} м. Стрелки меняют координаты.`} @pointerdown=${this.beginPeak} @keydown=${this.peakKey} /><text x=${X(this.peakX) + 12} y=${Y(this.peakH) - 10}>P</text>
       <text x="31" y="22">h, м</text><text x="450" y="310" text-anchor="end">s, м →</text><text x="90" y="310" style="font-size:11px;fill:var(--o-muted)">Вертикальный масштаб увеличен</text>
     </svg>`;
   }
 
   render() {
     let peakResult, profile, error = '';
-    if (this.kernel) { try { peakResult = this.kernel.evaluate(this.observer, this.target, { x: this.peakX, y: this.peakH }); profile = this.evaluateProfile(); } catch (failure) { error = failure.message; } }
+    if (this.displayKernel) { try { peakResult = this.displayKernel.evaluate(this.observer, this.target, { x: this.peakX, y: this.peakH }); profile = this.evaluateProfile(); } catch (failure) { error = failure.message; } }
     const within = this.peakX <= 80;
     return html`<section class="shell" aria-label="Ориентация и плоская модель видимости">
       <header class="heading"><span class="eyebrow">Опыт 03 · Применение</span><h3>Вершина выше линии видимости?</h3><p class="intro">Плоский профиль (s, h), обе координаты в метрах. A = (0, 2), B = (80, 10). Поверхность заполнена снизу; проверяется замкнутый отрезок AB.</p></header>
       ${this.renderPending()}
-      ${profile && peakResult ? html`<div class="body"><figure>${this.drawProfile()}<figcaption>Сплошная часть рельефа принадлежит интервалу AB. Пунктир за границами не включается в проверку. Подпись расстояния относится к математическому профилю, без экранного увеличения высот.</figcaption></figure>
+      ${profile && peakResult ? html`<fieldset class="body" ?disabled=${!this.kernel}><figure>${this.drawProfile()}<figcaption>Сплошная часть рельефа принадлежит интервалу AB. Пунктир за границами не включается в проверку. Подпись расстояния относится к математическому профилю, без экранного увеличения высот.</figcaption></figure>
         <div class="row rule"><button @click=${() => this.setPreset('blocked')}>Преграда</button><button @click=${() => this.setPreset('clear')}>Просвет</button><button @click=${() => this.setPreset('touch')}>Касание</button><button @click=${() => this.setPreset('behind')}>Вершина за целью</button><button @click=${() => this.setPreset('crossing')}>Склон пересекает границу</button></div>
         <div class="grid rule"><label><span>Дальность вершины P: ${fmt(this.peakX)} м</span><input type="range" min="10" max="110" step="1" .value=${String(this.peakX)} @input=${event => { this.peakX = event.target.valueAsNumber; }} /></label><label><span>Высота вершины P: ${fmt(this.peakH)} м</span><input type="range" min="0" max="20" step="0.25" .value=${String(this.peakH)} @input=${event => { this.peakH = event.target.valueAsNumber; }} /></label></div>
         <div class="metrics"><div class="metric"><span class="metric-label">Ориентация A, B, P</span><strong>${signText(peakResult.sign)}</strong></div><div class="metric"><span class="metric-label">P выше прямой на ≈, м</span><strong class="number">${fmt(peakResult.verticalGap)}</strong></div><div class="metric"><span class="metric-label">Перпендикулярное d ≈, м</span><strong class="number">${fmt(peakResult.signedDistance)}</strong></div></div>
@@ -578,7 +677,7 @@ class TulomaLosOrientation extends OrientationWidget {
         <div class="result" data-kind=${profile.status} role="status" aria-live="polite" aria-atomic="true"><strong>${profile.status === 'unknown' ? 'Unknown: данных для результата недостаточно.' : profile.status === 'blocked' ? 'LOS заблокирован.' : 'LOS свободен в объявленной модели.'}</strong><p>${profile.status === 'unknown' ? 'Строгий контракт этого опыта отклоняет профиль с NoData внутри AB. Пропуск не считается ни нулевой высотой, ни прозрачным пространством. Показанные локальные значения не являются решением для неизвестного участка.' : profile.above ? 'В проверяемом интервале есть поверхность выше LOS.' : profile.touching ? this.touchBlocks ? 'Есть касание; выбранная политика считает его препятствием.' : 'Есть касание; выбранная политика допускает его.' : 'На всём проверяемом кусочно-линейном профиле поверхность строго ниже LOS.'}</p></div>
         <details><summary>Какие точки достаточно проверить?</summary><p class="small">Разность высот линейна на каждом отрезке профиля. Проверяются узлы внутри [0, 80] и границы обрезанных участков. Знак на границе B получен предикатом исходного отрезка рельефа и точки B; округлённое пересечение не создаётся.</p><div class="table-wrap"><table><thead><tr><th scope="col">s, м</th><th scope="col">Причина проверки</th><th scope="col">Знак «рельеф − LOS»</th><th scope="col">Разность ≈, м</th></tr></thead><tbody>${profile.candidates.map(candidate => html`<tr><td>${fmt(candidate.x)}</td><td>${candidate.type}</td><td>${signText(candidate.sign)}</td><td class="number">${fmt(candidate.gap)}</td></tr>`)}</tbody></table></div><p class="note">При NoData таблица показывает лишь контрольную геометрию выбранного примера. Итоговый контракт возвращает Unknown.</p></details>
         <p class="note rule">Это плоская учебная модель, не расчёт на широте и долготе. Высоты имеют одну условную систему отсчёта. Погрешности DEM, преобразования CRS, кривизна Земли и распространение радиоволн здесь не моделируются.</p>
-      </div>${this.renderFooter()}` : error ? html`<p class="status error" role="alert">${error}</p>` : nothing}
+      </fieldset>${this.renderFooter()}` : error ? html`<p class="status error" role="alert">${error}</p>` : nothing}
     </section>`;
   }
 }
