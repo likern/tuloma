@@ -76,3 +76,113 @@
   note = {18.02SC Multivariable Calculus, Fall 2010. Session 4, курс Denis Auroux.
           \href{https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/f1b2876cbb4207c972b90eb04ebc861d_MIT18_02SC_notes_2.pdf}{Конспект MIT, с. 1}}
 }
+
+@book{deberg2017,
+  author = {де Берг, Марк and Чеонг, Отфрид and ван Кревельд, Марк and Овермарс, Марк},
+  title = {Вычислительная геометрия. Алгоритмы и приложения},
+  edition = {3},
+  publisher = {ДМК Пресс},
+  address = {Москва},
+  year = {2017},
+  isbn = {978-5-97060-406-9},
+  url = {https://www.dmkpress.com/catalog/computer/programming/algorithms/978-5-97060-406-9/},
+  note = {Перевод А. А. Слинкина. Английское третье издание: Springer, 2008.
+          § 1.1, с. 16–20; § 1.4, с. 28; упражнение 1.4(a–c), с. 29–30.
+          Номера страниц относятся к печатному русскому изданию}
+}
+
+@article{shewchuk1997,
+  author = {Shewchuk, Jonathan Richard},
+  title = {Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates},
+  journal = {Discrete \& Computational Geometry},
+  volume = {18},
+  pages = {305--363},
+  year = {1997},
+  doi = {10.1007/PL00009321},
+  url = {https://www.cs.cmu.edu/~quake/robust.html},
+  note = {Полная журнальная работа. Авторская страница содержит также технический отчёт
+          CMU-CS-96-140 (1996) и отдельную сокращённую статью SoCG 1996.
+          Разложения floating-point, преобразования Two-Sum/Two-Product и предикат ORIENT2D}
+}
+
+@online{shewchuk-code1996,
+  author = {Shewchuk, Jonathan Richard},
+  title = {predicates.c: Routines for Arbitrary Precision Floating-point Arithmetic and Fast Robust Geometric Predicates},
+  year = {1996},
+  url = {https://www.cs.cmu.edu/afs/cs/project/quake/public/code/predicates.c},
+  urldate = {2026-11-29},
+  note = {Редакция 18 мая 1996. Public domain. exactinit, Two\_Sum, Two\_Product,
+          orient2d, orient2dadapt; контракт возвращаемого знака и границы арифметических предпосылок}
+}
+
+@online{robust120,
+  author = {{The GeoRust Project Developers and The Spade Developers}},
+  title = {robust 1.2.0: adaptive geometric predicates},
+  url = {https://docs.rs/robust/1.2.0/robust/fn.orient2d.html},
+  urldate = {2026-11-29},
+  note = {Закреплённая версия 1.2.0, src/lib.rs: orient2d и orient2dadapt.
+          MIT OR Apache-2.0. Положительный знак соответствует левой стороне при оси y вверх}
+}
+
+@online{cgal-kernel-621,
+  author = {{CGAL Project}},
+  title = {CGAL 6.2.1: 2D and 3D Linear Geometry Kernel — User Manual},
+  url = {https://doc.cgal.org/latest/Kernel_23/index.html},
+  urldate = {2026-11-29},
+  note = {Разделы Robustness, Predicates and Constructions, Constructive Predicates,
+          Predefined Kernels. Различие точных предикатов и точных построений}
+}
+
+@online{cgal-tutorial-621,
+  author = {{CGAL Editorial Board}},
+  title = {CGAL 6.2.1: Hello World},
+  url = {https://doc.cgal.org/latest/Manual/tutorial_hello_world.html},
+  urldate = {2026-11-29},
+  note = {Раздел Three Points and One Segment: binary64-координаты,
+          десятичные рациональные числа и округлённые построения — разные входные данные}
+}
+
+@online{rust-f64-orientation,
+  author = {{The Rust Project Developers}},
+  title = {Rust: primitive type f64},
+  url = {https://doc.rust-lang.org/std/primitive.f64.html},
+  urldate = {2026-11-29},
+  note = {binary64, MANTISSA\_DIGITS, EPSILON и контракт mul\_add:
+          одно округление точного произведения с последующим сложением}
+}
+
+@online{python-fractions-orientation,
+  author = {{Python Software Foundation}},
+  title = {fractions — Rational numbers},
+  url = {https://docs.python.org/3.12/library/fractions.html},
+  urldate = {2026-11-29},
+  note = {Документация Python 3.12. Fraction.from\_float сохраняет точное значение
+          переданного float; строка или пара целых задаёт другое представление исходных данных}
+}
+
+@article{ozaki2016,
+  author = {Ozaki, Katsuhisa and B\"unger, Florian and Ogita, Takeshi and Oishi, Shin'ichi and Rump, Siegfried M.},
+  title = {Simple floating-point filters for the two-dimensional orientation problem},
+  journal = {BIT Numerical Mathematics},
+  volume = {56},
+  pages = {729--749},
+  year = {2016},
+  doi = {10.1007/s10543-015-0574-9},
+  url = {https://www.tuhh.de/ti3/paper/rump/OzBueOgOiRu15.pdf},
+  note = {Авторская рукопись, 20 страниц. Онлайн-публикация 25 июля 2015;
+          журнальный том 2016. На эту работу ссылается фильтр THETA в robust 1.2.0}
+}
+
+@article{ogita2005,
+  author = {Ogita, Takeshi and Rump, Siegfried M. and Oishi, Shin'ichi},
+  title = {Accurate Sum and Dot Product},
+  journal = {SIAM Journal on Scientific Computing},
+  volume = {26},
+  number = {6},
+  pages = {1955--1988},
+  year = {2005},
+  doi = {10.1137/030601818},
+  url = {https://ogilab.w.waseda.jp/ogita/math/doc/2005_OgRuOi.pdf},
+  note = {§ 3: error-free transformations, TwoSum и TwoProduct.
+          Источник для арифметических условий и связи с компенсированными вычислениями}
+}

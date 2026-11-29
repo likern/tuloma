@@ -8,14 +8,17 @@
 | `apps/journal/` | Рукописи Typst, HTML/PDF-шаблон журнала, лаборатория и ресурсы |
 | `tools/journal/` | Сборка журнала и генераторы иллюстраций/айдентики |
 | `crates/tuloma-los/` | Независимый Rust-контракт LOS 1.5D; точки ручной реализации алгоритмов |
+| `crates/tuloma-predicates/` | Реализованный `orient2d`: точный знак для конечных binary64 и целых i32 |
 | `packages/tuloma/` | PyO3/NumPy bindings и Python API `from tuloma import los` |
 | `packages/tuloma-reference/` | Существующее эталонное NumPy-ядро статьи и его проверки |
 | `tools/browser/` | Сборка того же PyO3-модуля для Pyodide/WASM |
+| `tools/orientation/` | Сборка предикатов native/WASM, тестовые векторы и независимая проверка |
 | `tests/browser/` | Общая smoke-проверка импорта и памяти в native Python/Pyodide |
 | `docs/los-api.md` | Низкоуровневый контракт, формы результатов и границы поддержки |
+| `docs/orientation-api.md` | Контракт предикатов, арифметический профиль, источники и воспроизводимость |
 | `dist/` | Генерируемый результат сборки; не хранится в Git |
 
-## Статус Rust-модуля
+## Статус LOS-модуля
 
 Это **каркас**, а не готовый LOS-движок. Работают конструкторы из массивов,
 проверки хранилища, владение NumPy-буферами, интерфейсы и упаковка.
@@ -52,7 +55,9 @@ scene.height(0.5)  # NotImplementedError until implemented in Rust
 
 ## Журнал
 
-Обе статьи редактируются в `apps/journal/articles/*.typ`. Для локальной сборки
+Четыре статьи редактируются в `apps/journal/articles/*.typ`: видимость на профиле,
+скалярное произведение, ориентированный определитель и устойчивые предикаты.
+Для локальной сборки
 установите Typst CLI **0.15.1** и Python **3.12**. Команды выполняются из корня
 репозитория. [Готовые бинарники Typst для Linux, macOS и Windows](https://github.com/typst/typst/releases/tag/v0.15.1)
 
@@ -68,13 +73,38 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 Откройте [локальный журнал](http://127.0.0.1:8000/). В начале каждой статьи есть
 ссылки на PDF и рукопись. Для работы над текстом команда `./build.sh --watch`
 сама запускает сервер и обновляет страницу после сохранения. Для получения
-только PDF выполните `./build.sh --pdf-only`. Файлы появятся в
-`dist/pdf/los.pdf` и `dist/pdf/geometry-dot-product.pdf`.
+только PDF выполните `./build.sh --pdf-only`. Файлы всех статей появятся в `dist/pdf/`.
 
 Для публикации скопируйте содержимое `dist/` на статический HTTP(S)-хостинг.
 Первая полная сборка скачивает закреплённую версию Pyodide и NumPy. Следующие
 сборки используют проверенный кэш. Вычисления выполняются в браузере.
 [Инструкция по рукописям, формулам и перекрёстным ссылкам](apps/journal/README.md)
+
+## Ориентированный определитель
+
+`tuloma-predicates` — отдельное работающее ядро. `orient2d` возвращает точный знак
+определителя для **сохранённых конечных binary64**, `side_of_line` дополнительно
+отклоняет совпавшие концы, `on_segment` проверяет замкнутый отрезок. В обоснованном
+диапазоне используется `robust = 1.2.0`, за его пределами — точные двоичные числа
+с целым числителем произвольной длины. `NaN` и бесконечности дают явную ошибку.
+Эта гарантия относится к числам на входе, а не к точности исходных измерений.
+
+Три интерактивных опыта журнала используют сборку того же Rust-кода в WebAssembly.
+Готовые WASM-ресурсы входят в репозиторий; после изменения ядра пересоберите их:
+
+```bash
+rustup target add wasm32-unknown-unknown
+python3 tools/orientation/build.py
+cargo test -p tuloma-predicates --locked
+python3 tools/orientation/generate-cases.py --check
+python3 tools/orientation/verify.py
+python3 -B -m unittest discover -s packages/tuloma-reference/tests
+./build.sh
+```
+
+Проверка сопоставляет native и WASM с независимым эталоном `fractions.Fraction`.
+Фикстуры, Python-эталон и архив Rust-кода доступны из статей. Полный контракт,
+условия арифметики и ограничения — в [docs/orientation-api.md](docs/orientation-api.md).
 
 ## Rust в браузере
 

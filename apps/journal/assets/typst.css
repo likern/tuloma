@@ -10,3 +10,6 @@
 
 .article-downloads { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: .65rem; font: .94rem/1.5 var(--sans); }
 .article-downloads a { text-underline-offset: .18em; }
+
+.article-content pre { overflow-x: auto; }
+.article-content :is(td, th) { overflow-wrap: anywhere; }

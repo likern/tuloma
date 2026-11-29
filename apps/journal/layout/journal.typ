@@ -32,7 +32,7 @@
       }
     }
   }
-  let scripts = ("citations", "article-links") + (if los {("lesson", "main")} else if slug == "geometry-dot-product" {("dot-product",)} else {()})
+  let scripts = ("citations", "article-links") + (if los {("lesson", "main")} else if slug == "geometry-dot-product" {("dot-product",)} else if slug in ("geometry-orientation", "geometry-robust-predicates") {("orientation",)} else {()})
   site-page("article", slug, title, description, scripts: scripts, {
     html.article({
       html.header(id: "article-start", class: "article-header", {

@@ -1,0 +1,20 @@
+[package]
+name = "tuloma-predicates"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+description = "Exact orientation of finite binary64 points, with a bounded adaptive fast path"
+license = "MIT OR Apache-2.0"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+robust = "=1.2.0"
+num-bigint = "=0.4.6"
+num-traits = "=0.2.19"
+
+[[bin]]
+name = "orientation-eval"
+path = "src/bin/orientation-eval.rs"

@@ -27,6 +27,7 @@ from tuloma_reference.los import X, Z, compare_profile_los, profile_los
 def prepare(work):
     shutil.copytree(SITE, work, ignore=shutil.ignore_patterns("dist", "__pycache__"))
     shutil.copy2(REFERENCE / "tuloma_reference/los.py", work / "assets/los.py")
+    shutil.copy2(REFERENCE / "tuloma_reference/orientation.py", work / "assets/orientation.py")
     path = work / "assets/examples.json"
     examples = json.loads(path.read_text())
     examples.update(x=X.tolist(), z=Z.tolist())
@@ -37,7 +38,7 @@ def prepare(work):
             result = compare_profile_los(*preset["inputs"], step=step)
             preset["samples"][step] = {"sampled": result["sampled"], "samples": result["samples"]}
     path.write_text(json.dumps(examples, ensure_ascii=False, separators=(",", ":")) + "\n")
-    for script in ("build-cover.py", "build-lesson.py"):
+    for script in ("build-cover.py", "build-lesson.py", "build-orientation.py"):
         subprocess.run([sys.executable, "-B", str(TOOLS / script)], cwd=work, check=True)
 
 
@@ -83,6 +84,8 @@ def build(options):
         resolve(out)
         shutil.copytree(work / "articles", out / "sources")
         shutil.copytree(work / "assets", out / "assets")
+        if (work / "downloads").is_dir():
+            shutil.copytree(work / "downloads", out / "downloads")
         shutil.copy2(work / "rust-smoke.html", out / "rust-smoke.html")
         stage_runtime(out / "assets/runtime", CACHE / "pyodide", (work / "assets/wheels/manifest.json").is_file())
         replace_directory(out, DIST, tmp / "previous-dist")

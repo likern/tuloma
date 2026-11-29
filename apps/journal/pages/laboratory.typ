@@ -1,12 +1,24 @@
 #import "/layout/site.typ": tag, site-page
 #import "/layout/components.typ": widget
+#import "/layout/orientation.typ": experiment
 #let title = "Линия визирования"
 #let description = "Изменяйте положения наблюдателя и цели, высоты вершин и шаг выборки."
-#site-page("laboratory", "laboratory", title, description, scripts: ("main",), {
+#site-page("laboratory", "laboratory", title, description, scripts: ("main", "orientation"), {
   html.header(class: "laboratory-header", html.div(
     tag("p", class: "eyebrow")[ЛАБОРАТОРИЯ · ЭКСПЕРИМЕНТ 01] + html.h1(title) + tag("p", class: "lede", description)) +
     tag("a", id: "back-article", class: "text-arrow", href: "los.html#experiment")[← К статье])
   widget("experiment")
+  html.section(class: "orientation-laboratory", {
+    html.h2(id: "orientation-labs")[Геометрические основы: ориентация]
+    html.p[Три самостоятельных опыта используют одно вычислительное ядро Rust/WASM. Математическая модель хранит ось y вверх.]
+    html.h3[Сторона, площадь и расстояние]
+    experiment("geometry")[Измените направление прямой или растяните её направляющий вектор. Сравните знак, площадь и расстояние.]
+    html.h3[Численный микроскоп]
+    experiment("numerics")[Сопоставьте обычную арифметику, точное значение для сохранённых координат и путь робастного вычисления.]
+    html.h3[Вершина относительно LOS]
+    experiment("los")[Перемещайте вершину и границу проверяемого интервала. Касание и неизвестный участок имеют отдельный смысл.]
+    html.p[tag("a", href: "geometry-orientation.html")[Читать об ориентации] + [ · ] + tag("a", href: "geometry-robust-predicates.html")[Читать о численной надёжности]]
+  })
   html.div(class: "laboratory-notes", {
     html.h2(id: "границы-модели")[Границы модели]
     html.div(class: "model-grid", {

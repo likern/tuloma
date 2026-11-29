@@ -361,3 +361,10 @@ blockquote p:last-child { margin-bottom: 0; }
   .cover-profile img { min-height: 145px; object-fit: contain; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* The article and laboratory retain readable figures before JavaScript loads. */
+.orientation-experiment { margin: 1.5rem 0 2rem; }
+.orientation-experiment > :is(tuloma-orientation-lab, tuloma-numerics-lab, tuloma-los-orientation) { display: block; }
+.orientation-experiment > :is(tuloma-orientation-lab, tuloma-numerics-lab, tuloma-los-orientation) > img { display: block; width: 100%; height: auto; }
+.orientation-experiment figcaption { margin-top: .65rem; color: var(--muted); font: .95rem/1.5 var(--sans); }
+.orientation-laboratory { margin-top: 3rem; }

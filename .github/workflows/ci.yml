@@ -19,7 +19,37 @@ jobs:
           python-version: '3.12'
       - run: cargo fmt --all --check
       - run: cargo test -p tuloma-los --locked
+      - run: cargo test -p tuloma-predicates --locked
       - run: cargo check --workspace --locked
+
+  orientation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: rustup target add wasm32-unknown-unknown
+      - run: python tools/orientation/build.py
+      - run: python tools/orientation/generate-cases.py --check
+      - run: cargo clippy --locked -p tuloma-predicates --all-targets -- -D warnings
+      - run: python -B -m unittest discover -s packages/tuloma-reference/tests -p test_orientation.py
+      - run: python tools/orientation/verify.py
+      - run: node --check apps/journal/assets/orientation.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orientation-wasm
+          path: |
+            apps/journal/assets/orientation.wasm
+            apps/journal/assets/orientation-manifest.json
+            apps/journal/downloads/orientation/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orientation-validation
+          path: target/orientation-validation/report.json
 
   native:
     runs-on: ubuntu-latest
@@ -65,7 +95,7 @@ jobs:
           path: .cache/wasm-wheels/*.whl
 
   journal:
-    needs: wasm
+    needs: [wasm, orientation]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -85,6 +115,10 @@ jobs:
           name: pyodide-0.29.4-wheel
           path: .cache/wasm-wheels
       - run: python tools/browser/stage.py .cache/wasm-wheels
+      - uses: actions/download-artifact@v4
+        with:
+          name: orientation-wasm
+          path: apps/journal
       - run: ./build.sh
       - run: python -B -m unittest discover -s packages/tuloma-reference/tests
       - run: python tools/journal/check.py

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" role="img">
+<title>Точный результат и округление</title><desc>При n=2 в степени27 точный определитель равен1. Наивная binary64 формула даёт0,1,1 для циклических перестановок.</desc>
+<defs><marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2f5d8a"/></marker>
+<marker id="arrow-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#27644c"/></marker></defs>
+<rect width="900" height="480" fill="#faf7f2"/>
+<text x="35" y="45" font-family="PT Sans, sans-serif" font-size="18" fill="#5e5a54" font-weight="normal" text-anchor="start">ОДНА ТРОЙКА · n = 2²⁷</text>
+<text x="35" y="86" font-family="PT Sans, sans-serif" font-size="25" fill="#24282a" font-weight="normal" text-anchor="start">p = (0, 0)     q = (n, n − 1)     r = (n + 1, n)</text>
+<rect x="35" y="115" width="397" height="130" rx="6" fill="#27644c" opacity=".08"/>
+<rect x="453" y="115" width="412" height="130" rx="6" fill="#a3472b" opacity=".08"/>
+<text x="57" y="151" font-family="PT Sans, sans-serif" font-size="17" fill="#27644c" font-weight="bold" text-anchor="start">ТОЧНЫЕ ВЫЧИСЛЕНИЯ</text>
+<text x="57" y="190" font-family="PT Sans, sans-serif" font-size="26" fill="#27644c" font-weight="normal" text-anchor="start">n² − (n² − 1) = 1</text>
+<text x="57" y="224" font-family="PT Sans, sans-serif" font-size="17" fill="#27644c" font-weight="normal" text-anchor="start">Ориентация против часовой стрелки</text>
+<text x="475" y="151" font-family="PT Sans, sans-serif" font-size="17" fill="#a3472b" font-weight="bold" text-anchor="start">НАИВНЫЙ binary64</text>
+<text x="475" y="190" font-family="PT Sans, sans-serif" font-size="26" fill="#a3472b" font-weight="normal" text-anchor="start">2⁵⁴ − 2⁵⁴ = 0</text>
+<text x="475" y="224" font-family="PT Sans, sans-serif" font-size="17" fill="#a3472b" font-weight="normal" text-anchor="start">Оба произведения округлены до 2⁵⁴</text>
+<text x="50" y="290" font-family="PT Sans, sans-serif" font-size="18" fill="#5e5a54" font-weight="normal" text-anchor="start">Циклическая перестановка</text>
+<text x="485" y="290" font-family="PT Sans, sans-serif" font-size="18" fill="#5e5a54" font-weight="normal" text-anchor="start">Точно</text>
+<text x="675" y="290" font-family="PT Sans, sans-serif" font-size="18" fill="#5e5a54" font-weight="normal" text-anchor="start">Наивно</text>
+<line x1="35" y1="304" x2="865" y2="304" stroke="#d6d0c6" stroke-width="0.8"/>
+<text x="50" y="328" font-family="PT Sans, sans-serif" font-size="21" fill="#24282a" font-weight="normal" text-anchor="start">D(p, q, r)</text>
+<text x="505" y="328" font-family="PT Sans, sans-serif" font-size="21" fill="#27644c" font-weight="normal" text-anchor="start">1</text>
+<text x="700" y="328" font-family="PT Sans, sans-serif" font-size="21" fill="#a3472b" font-weight="normal" text-anchor="start">0</text>
+<line x1="35" y1="340" x2="865" y2="340" stroke="#d6d0c6" stroke-width="0.8"/>
+<text x="50" y="364" font-family="PT Sans, sans-serif" font-size="21" fill="#24282a" font-weight="normal" text-anchor="start">D(q, r, p)</text>
+<text x="505" y="364" font-family="PT Sans, sans-serif" font-size="21" fill="#27644c" font-weight="normal" text-anchor="start">1</text>
+<text x="700" y="364" font-family="PT Sans, sans-serif" font-size="21" fill="#27644c" font-weight="normal" text-anchor="start">1</text>
+<line x1="35" y1="376" x2="865" y2="376" stroke="#d6d0c6" stroke-width="0.8"/>
+<text x="50" y="400" font-family="PT Sans, sans-serif" font-size="21" fill="#24282a" font-weight="normal" text-anchor="start">D(r, p, q)</text>
+<text x="505" y="400" font-family="PT Sans, sans-serif" font-size="21" fill="#27644c" font-weight="normal" text-anchor="start">1</text>
+<text x="700" y="400" font-family="PT Sans, sans-serif" font-size="21" fill="#27644c" font-weight="normal" text-anchor="start">1</text>
+<text x="35" y="453" font-family="PT Sans, sans-serif" font-size="17" fill="#5e5a54" font-weight="normal" text-anchor="start">Все входные координаты точно представимы. Ошибка возникает при вычислении произведений.</text>
+</svg>
