@@ -13,13 +13,17 @@ export const widgetNames = ['tuloma-orientation-lab', 'tuloma-numerics-lab', 'tu
 export const defaultSite = fileURLToPath(new URL('../../../apps/journal/', import.meta.url));
 const sha256 = data => createHash('sha256').update(data).digest('hex');
 const collect = value => [...render(value)].join('');
+const dependencies = { lit: '3.3.1', '@lit-labs/ssr': '4.1.0' };
 
-export async function generateShells(site = defaultSite) {
-  const dependencies = { lit: '3.3.1', '@lit-labs/ssr': '4.1.0' };
+export async function checkDependencies() {
   for (const [name, version] of Object.entries(dependencies)) {
     const installed = JSON.parse(await readFile(new URL(`./node_modules/${name}/package.json`, import.meta.url), 'utf8'));
     assert.equal(installed.version, version, `Unexpected ${name} version; use npm ci in tools/journal/ssr`);
   }
+}
+
+export async function generateShells(site = defaultSite) {
+  await checkDependencies();
   const siteURL = pathToFileURL(`${resolve(site)}/`);
   const sources = {};
   for (const name of ['assets/orientation.js', 'assets/orientation-kernel.js', 'assets/orientation.wasm', 'assets/vendor/lit-3.3.1.js']) {
