@@ -12,7 +12,12 @@ from urllib.parse import urlsplit
 from html_math import journal_math, reference_anchors
 from reading_links import resolve
 from runtime import stage as stage_runtime
-from orientation_shells import prepare_orientation_shells, inject_orientation_shells
+from orientation_shells import (
+    OrientationBuildError,
+    check_orientation_dependencies,
+    prepare_orientation_shells,
+    inject_orientation_shells,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "apps/journal"
@@ -58,6 +63,8 @@ def replace_directory(src, dest, backup):
 
 
 def build(options):
+    if not options.pdf_only:
+        check_orientation_dependencies()
     CACHE.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
         tmp = Path(tmp)
@@ -121,11 +128,14 @@ def main():
     version = subprocess.check_output([options.typst, "--version"], text=True).split()
     if version[1:2] != [TYPST_VERSION]:
         args.error(f"Expected Typst {TYPST_VERSION}, got {' '.join(version)}")
-    if options.watch:
-        from preview import watch
-        watch(options, build, SITE, REFERENCE, DIST)
-    else:
-        build(options)
+    try:
+        if options.watch:
+            from preview import watch
+            watch(options, build, SITE, REFERENCE, DIST)
+        else:
+            build(options)
+    except OrientationBuildError as error:
+        args.exit(1, f"Journal build error: {error}\n")
 
 
 if __name__ == "__main__":

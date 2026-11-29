@@ -13,6 +13,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 
 
@@ -22,6 +23,42 @@ WIDGETS = (
     "tuloma-numerics-lab",
     "tuloma-los-orientation",
 )
+
+
+class OrientationBuildError(ValueError):
+    """An actionable failure of the build-time orientation toolchain."""
+
+
+def check_orientation_dependencies() -> None:
+    """Check the actual Node import graph before any journal output is built."""
+    install = "npm ci --ignore-scripts --no-audit --prefix tools/journal/ssr"
+    recovery = f"From the repository root ({HELPER.resolve().parents[3]}), run:\n  {install}"
+    node = shutil.which("node")
+    if node is None:
+        raise OrientationBuildError(
+            "HTML builds require Node.js and the local SSR dependencies.\n"
+            "Install Node.js and npm (CI uses Node.js 24).\n" + recovery
+        )
+    # Import from the helper's directory, independent of the caller's cwd.
+    # A real import also detects a partial install with missing transitive deps.
+    result = subprocess.run(
+        [node, "--input-type=module", "--eval",
+         "const {checkDependencies} = await import('./render-orientation.mjs'); "
+         "await checkDependencies();"],
+        cwd=HELPER.parent,
+        text=True,
+        capture_output=True,
+    )
+    if result.returncode:
+        detail = result.stderr.strip() or result.stdout.strip() or f"Node exited with status {result.returncode}"
+        # Keep the original error, without adding a second Python traceback.
+        cause = next((line.strip() for line in detail.splitlines()
+                      if re.match(r"^[A-Za-z]*Error(?:\s|\[|:)", line)), detail.splitlines()[0])
+        raise OrientationBuildError(
+            "Cannot load the journal SSR build dependencies.\n"
+            f"{cause}\n{recovery}\n"
+            "Then run ./build.sh again. The CI-tested Node.js version is 24."
+        )
 
 
 def prepare_orientation_shells(site: Path, output: Path) -> dict:
