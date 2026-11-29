@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Build-time rendering only. Browser code uses the checked-in Lit bundle and
 // the same orientation.js templates; no client SSR/hydration library is added.
-import '@lit-labs/ssr/lib/install-global-dom-shim.js';
+import './install-dom.mjs';
 import { render } from '@lit-labs/ssr';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -84,6 +84,7 @@ export async function generateShells(site = defaultSite) {
     dependencies,
     sources,
     generator_sha256: sha256(await readFile(fileURLToPath(import.meta.url))),
+    bootstrap_sha256: sha256(await readFile(new URL('./install-dom.mjs', import.meta.url))),
     shells,
   };
 }

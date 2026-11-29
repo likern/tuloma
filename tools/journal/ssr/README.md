@@ -73,3 +73,29 @@ Browser QA отдельно проверяет реальную геометри
 snapshot, наличие отключённых контролов, CSS перед видимой разметкой и отсутствие
 локальных файловых URL. Итоговая проверка журнала сопоставляет provenance
 каждой встроенной оболочки с фактически публикуемыми ресурсами.
+
+## Node.js 26 и предупреждение DEP0205
+
+Удобный entry point `@lit-labs/ssr/lib/install-global-dom-shim.js` из SSR 4.1.0
+также подключает `@lit-labs/ssr-dom-shim/register-css-hook.js` (1.6.0). Его loader
+CSS-модулей использует `module.register()`, который deprecated при исполнении
+начиная с Node.js 26.0.0. Замена на `registerHooks()` требует синхронных hooks,
+поэтому эти имена нельзя просто заменить друг на друга.
+
+Наш `install-dom.mjs` вызывает экспортируемую `installWindowOnGlobal` из
+закреплённой версии SSR без подключения CSS-loader. Этот side-effect import
+выполняется первым. Сохраняются прежние DOM-глобалы, в том числе `HTMLElement`,
+`Document`, `CSSStyleSheet` и `customElements`. Хеш bootstrap входит в manifest
+генератора и проверяется Python-сборщиком.
+
+Контракт текущего графа компонентов — стили через inline Lit `css` templates.
+Импорты файлов CSS как JavaScript-модулей (`with {type: 'css'}`) не используются.
+Если они понадобятся, следует добавить поддерживаемый loader и его тесты.
+Предупреждения Node не подавляются; успешный preflight также сохраняет stderr.
+
+`npm test` использует `--throw-deprecation`; CI запускает SSR-тесты на Node.js 24
+и отдельно на 26.8.2. Исходные численные результаты и разметка проверены на
+побайтовое совпадение с предыдущим bootstrap; меняется provenance генератора.
+
+Источники: [Node DEP0205](https://nodejs.org/api/deprecations.html#dep0205-moduleregister),
+[синхронные и асинхронные hooks](https://nodejs.org/api/module.html#customization-hooks).

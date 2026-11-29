@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from html_math import journal_math, reference_anchors
 from reading_links import resolve
 from runtime import stage as stage_runtime
+from typst_runner import TypstRunner
 from orientation_shells import (
     OrientationBuildError,
     check_orientation_dependencies,
@@ -65,6 +66,7 @@ def replace_directory(src, dest, backup):
 def build(options):
     if not options.pdf_only:
         check_orientation_dependencies()
+    compiler = TypstRunner()
     CACHE.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
         tmp = Path(tmp)
@@ -77,7 +79,7 @@ def build(options):
                os.environ.get("SOURCE_DATE_EPOCH", "1795824000"), "--input", "site-origin=" + options.site_origin]
         articles = sorted((work / "articles").glob("*.typ"))
         for article in articles:
-            subprocess.run(cli + [str(article), str(out / "pdf" / (article.stem + ".pdf"))], check=True)
+            compiler.run(cli + [str(article), str(out / "pdf" / (article.stem + ".pdf"))])
         if options.pdf_only:
             DIST.mkdir(exist_ok=True)
             replace_directory(out / "pdf", DIST / "pdf", tmp / "previous-pdf")
@@ -89,7 +91,7 @@ def build(options):
             dest = out / (manuscript.stem + ".html")
             if dest.exists():
                 raise ValueError(f"Duplicate page slug: {manuscript.stem}")
-            subprocess.run(html_cli + [str(manuscript), str(dest)], check=True)
+            compiler.run(html_cli + [str(manuscript), str(dest)])
             if manuscript in articles:
                 page = reference_anchors(dest.read_text(), work / "assets/references/references.bib")
                 dest.write_text(journal_math(page))

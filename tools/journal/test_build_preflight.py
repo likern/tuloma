@@ -77,6 +77,19 @@ else:
     def test_fresh_checkout_reports_exact_install_command(self):
         self.assert_early_failure(self.run_build(), "Cannot find package '@lit-labs/ssr'")
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is needed to exercise warning propagation")
+    def test_successful_preflight_preserves_node_warnings(self):
+        helper = self.root / "tools/journal/ssr/render-orientation.mjs"
+        helper.write_text("process.emitWarning('preflight warning sentinel');\n"
+                          "export async function checkDependencies() {}\n")
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); "
+                "from orientation_shells import check_orientation_dependencies; "
+                "check_orientation_dependencies()")
+        result = subprocess.run([sys.executable, "-c", code, str(self.root / "tools/journal")],
+                                cwd=self.temp.name, text=True, capture_output=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Warning: preflight warning sentinel", result.stderr)
+
     @unittest.skipUnless(INSTALLED.is_dir() and shutil.which("node"), INSTALL)
     def test_partial_transitive_install_is_detected(self):
         self.install_fixture()
