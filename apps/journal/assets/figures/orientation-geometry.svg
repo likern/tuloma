@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" role="img">
+<title>Знак, нормаль и расстояние</title><desc>p=(1,1), q=(5,3), r=(2,5). Определитель14, площадь7. Оси в одном масштабе.</desc>
+<defs><marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2f5d8a"/></marker>
+<marker id="arrow-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#27644c"/></marker></defs>
+<rect width="900" height="480" fill="#faf7f2"/>
+<rect x="38" y="46" width="456" height="399" fill="#27644c" opacity=".06"/>
+<path d="M38 388L494 160V445H38Z" fill="#a3472b" opacity=".08"/>
+<line x1="38" y1="445" x2="494" y2="445" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="38" y1="46" x2="38" y2="445" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="38" y1="388" x2="494" y2="388" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="95" y1="46" x2="95" y2="445" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="38" y1="331" x2="494" y2="331" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="152" y1="46" x2="152" y2="445" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="38" y1="274" x2="494" y2="274" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="209" y1="46" x2="209" y2="445" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="38" y1="217" x2="494" y2="217" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="266" y1="46" x2="266" y2="445" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="38" y1="160" x2="494" y2="160" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="323" y1="46" x2="323" y2="445" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="38" y1="103" x2="494" y2="103" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="380" y1="46" x2="380" y2="445" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="38" y1="46" x2="494" y2="46" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="437" y1="46" x2="437" y2="445" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="494" y1="46" x2="494" y2="445" stroke="#ddd8d0" stroke-width="0.7"/>
+<line x1="38" y1="388" x2="505" y2="388" stroke="#5e5a54" stroke-width="1.5"/>
+<line x1="95" y1="445" x2="95" y2="35" stroke="#5e5a54" stroke-width="1.5"/>
+<text x="512" y="394" font-family="PT Sans, sans-serif" font-size="18" fill="#24282a" font-weight="normal" text-anchor="start">x</text>
+<text x="105" y="32" font-family="PT Sans, sans-serif" font-size="18" fill="#24282a" font-weight="normal" text-anchor="start">y</text>
+<text x="152" y="410" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="middle">1</text>
+<text x="81" y="336" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="end">1</text>
+<text x="209" y="410" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="middle">2</text>
+<text x="81" y="279" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="end">2</text>
+<text x="266" y="410" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="middle">3</text>
+<text x="81" y="222" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="end">3</text>
+<text x="323" y="410" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="middle">4</text>
+<text x="81" y="165" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="end">4</text>
+<text x="380" y="410" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="middle">5</text>
+<text x="81" y="108" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="end">5</text>
+<text x="437" y="410" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="middle">6</text>
+<text x="81" y="51" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="end">6</text>
+<line x1="38" y1="388" x2="494" y2="160" stroke="#5e5a54" stroke-width="1.5" stroke-dasharray="6 5"/>
+<path d="M152 331L380 217L209 103Z" fill="#27644c" opacity=".15"/>
+<line x1="152" y1="331" x2="380" y2="217" stroke="#2f5d8a" stroke-width="3" marker-end="url(#arrow-blue)"/>
+<line x1="152" y1="331" x2="209" y2="103" stroke="#27644c" stroke-width="1.8"/>
+<line x1="152" y1="331" x2="95" y2="217" stroke="#27644c" stroke-width="2" marker-end="url(#arrow-green)"/>
+<line x1="209" y1="103" x2="288.79999999999995" y2="262.6" stroke="#a3472b" stroke-width="2" stroke-dasharray="6 5"/>
+<circle cx="152" cy="331" r="5.5" fill="#2f5d8a"/>
+<text x="162" y="355" font-family="PT Sans, sans-serif" font-size="18" fill="#2f5d8a" font-weight="bold" text-anchor="start">p</text>
+<circle cx="380" cy="217" r="5.5" fill="#2f5d8a"/>
+<text x="390" y="205" font-family="PT Sans, sans-serif" font-size="18" fill="#2f5d8a" font-weight="bold" text-anchor="start">q</text>
+<circle cx="209" cy="103" r="5.5" fill="#27644c"/>
+<text x="219" y="91" font-family="PT Sans, sans-serif" font-size="18" fill="#27644c" font-weight="bold" text-anchor="start">r</text>
+<circle cx="288.79999999999995" cy="262.6" r="5.5" fill="#a3472b"/>
+<text x="298.79999999999995" y="282.6" font-family="PT Sans, sans-serif" font-size="18" fill="#a3472b" font-weight="bold" text-anchor="start">H</text>
+<text x="83" y="207" font-family="PT Sans, sans-serif" font-size="18" fill="#27644c" font-weight="normal" text-anchor="start">n</text>
+<text x="272.29999999999995" y="177.1" font-family="PT Sans, sans-serif" font-size="19" fill="#a3472b" font-weight="normal" text-anchor="start">d</text>
+<text x="545" y="78" font-family="PT Sans, sans-serif" font-size="19" fill="#27644c" font-weight="bold" text-anchor="start">СЛЕВА ОТ p → q</text>
+<text x="545" y="125" font-family="PT Sans, sans-serif" font-size="21" fill="#24282a" font-weight="normal" text-anchor="start">p = (1, 1)</text>
+<text x="545" y="158" font-family="PT Sans, sans-serif" font-size="21" fill="#24282a" font-weight="normal" text-anchor="start">q = (5, 3)</text>
+<text x="545" y="191" font-family="PT Sans, sans-serif" font-size="21" fill="#24282a" font-weight="normal" text-anchor="start">r = (2, 5)</text>
+<line x1="545" y1="217" x2="865" y2="217" stroke="#cfc8bd" stroke-width="1"/>
+<text x="545" y="255" font-family="PT Sans, sans-serif" font-size="21" fill="#24282a" font-weight="normal" text-anchor="start">D = 4 · 4 − 2 · 1 = 14</text>
+<text x="545" y="293" font-family="PT Sans, sans-serif" font-size="19" fill="#24282a" font-weight="normal" text-anchor="start">Площадь треугольника: 7</text>
+<text x="545" y="331" font-family="PT Sans, sans-serif" font-size="21" fill="#a3472b" font-weight="normal" text-anchor="start">d = 14 / √20 ≈ 3,13</text>
+<text x="545" y="381" font-family="PT Sans, sans-serif" font-size="16" fill="#5e5a54" font-weight="normal" text-anchor="start">H — основание перпендикуляра.</text>
+<text x="545" y="409" font-family="PT Sans, sans-serif" font-size="16" fill="#5e5a54" font-weight="normal" text-anchor="start">Обе оси имеют одинаковый масштаб.</text>
+</svg>

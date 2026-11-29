@@ -1,0 +1,741 @@
+{
+  "schemaVersion": 1,
+  "coordinateModel": "Exact values of stored IEEE-754 binary64 coordinates; x right, y up",
+  "rustToolchain": "1.99.1",
+  "robustVersion": "1.2.0",
+  "cases": [
+    {
+      "id": "left",
+      "title": "Слева",
+      "description": "Обычный положительный определитель.",
+      "p": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "q": {
+        "x": 5.0,
+        "y": 3.0
+      },
+      "r": {
+        "x": 2.0,
+        "y": 5.0
+      },
+      "tags": [
+        "geometry"
+      ],
+      "expected": {
+        "sign": 1,
+        "value": 14.0,
+        "path": "fast",
+        "naive": 14.0,
+        "fma": 14.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "14",
+        "exactDenominator": "1"
+      }
+    },
+    {
+      "id": "right",
+      "title": "Справа",
+      "description": "Обычный отрицательный определитель.",
+      "p": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "q": {
+        "x": 5.0,
+        "y": 3.0
+      },
+      "r": {
+        "x": 4.0,
+        "y": 1.0
+      },
+      "tags": [
+        "geometry"
+      ],
+      "expected": {
+        "sign": -1,
+        "value": -6.0,
+        "path": "fast",
+        "naive": -6.0,
+        "fma": -6.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "-6",
+        "exactDenominator": "1"
+      }
+    },
+    {
+      "id": "collinear",
+      "title": "На отрезке",
+      "description": "Коллинеарная точка между концами.",
+      "p": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "q": {
+        "x": 5.0,
+        "y": 3.0
+      },
+      "r": {
+        "x": 3.0,
+        "y": 2.0
+      },
+      "tags": [
+        "geometry"
+      ],
+      "expected": {
+        "sign": 0,
+        "value": 0.0,
+        "path": "adaptive",
+        "naive": 0.0,
+        "fma": 0.0,
+        "degenerate": false,
+        "onSegment": true,
+        "exactNumerator": "0",
+        "exactDenominator": "1"
+      }
+    },
+    {
+      "id": "on-extension",
+      "title": "На продолжении",
+      "description": "Нулевой определитель не доказывает принадлежность отрезку.",
+      "p": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "q": {
+        "x": 1.0,
+        "y": 0.0
+      },
+      "r": {
+        "x": 2.0,
+        "y": 0.0
+      },
+      "tags": [
+        "geometry"
+      ],
+      "expected": {
+        "sign": 0,
+        "value": 0.0,
+        "path": "fast",
+        "naive": 0.0,
+        "fma": 0.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "0",
+        "exactDenominator": "1"
+      }
+    },
+    {
+      "id": "coincident-endpoints",
+      "title": "Совпадающие концы",
+      "description": "Детерминант равен нулю, направленная прямая не определена.",
+      "p": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "q": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "r": {
+        "x": 3.0,
+        "y": 5.0
+      },
+      "tags": [
+        "degenerate"
+      ],
+      "expected": {
+        "sign": 0,
+        "value": 0.0,
+        "path": "adaptive",
+        "naive": 0.0,
+        "fma": 0.0,
+        "degenerate": true,
+        "onSegment": false,
+        "exactNumerator": "0",
+        "exactDenominator": "1"
+      }
+    },
+    {
+      "id": "cancellation-n27",
+      "title": "Потерянная единица",
+      "description": "n=2^27: два округлённых произведения равны, точный D=1.",
+      "p": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "q": {
+        "x": 134217728.0,
+        "y": 134217727.0
+      },
+      "r": {
+        "x": 134217729.0,
+        "y": 134217728.0
+      },
+      "tags": [
+        "roundoff",
+        "cancellation"
+      ],
+      "expected": {
+        "sign": 1,
+        "value": 1.0,
+        "path": "fast",
+        "naive": 0.0,
+        "fma": 0.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "1",
+        "exactDenominator": "1"
+      }
+    },
+    {
+      "id": "cancellation-n27-qrp",
+      "title": "Перестановка qrp",
+      "description": "Математические симметрии не обязаны выполняться у наивного f64.",
+      "p": {
+        "x": 134217728.0,
+        "y": 134217727.0
+      },
+      "q": {
+        "x": 134217729.0,
+        "y": 134217728.0
+      },
+      "r": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "tags": [
+        "roundoff",
+        "permutation"
+      ],
+      "expected": {
+        "sign": 1,
+        "value": 1.0,
+        "path": "adaptive",
+        "naive": 1.0,
+        "fma": 1.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "1",
+        "exactDenominator": "1"
+      }
+    },
+    {
+      "id": "cancellation-n27-rpq",
+      "title": "Перестановка rpq",
+      "description": "Математические симметрии не обязаны выполняться у наивного f64.",
+      "p": {
+        "x": 134217729.0,
+        "y": 134217728.0
+      },
+      "q": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "r": {
+        "x": 134217728.0,
+        "y": 134217727.0
+      },
+      "tags": [
+        "roundoff",
+        "permutation"
+      ],
+      "expected": {
+        "sign": 1,
+        "value": 1.0,
+        "path": "fast",
+        "naive": 1.0,
+        "fma": 1.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "1",
+        "exactDenominator": "1"
+      }
+    },
+    {
+      "id": "cancellation-n27-prq",
+      "title": "Перестановка prq",
+      "description": "Математические симметрии не обязаны выполняться у наивного f64.",
+      "p": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "q": {
+        "x": 134217729.0,
+        "y": 134217728.0
+      },
+      "r": {
+        "x": 134217728.0,
+        "y": 134217727.0
+      },
+      "tags": [
+        "roundoff",
+        "permutation"
+      ],
+      "expected": {
+        "sign": -1,
+        "value": -1.0,
+        "path": "fast",
+        "naive": 0.0,
+        "fma": -1.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "-1",
+        "exactDenominator": "1"
+      }
+    },
+    {
+      "id": "cancellation-n27-rqp",
+      "title": "Перестановка rqp",
+      "description": "Математические симметрии не обязаны выполняться у наивного f64.",
+      "p": {
+        "x": 134217729.0,
+        "y": 134217728.0
+      },
+      "q": {
+        "x": 134217728.0,
+        "y": 134217727.0
+      },
+      "r": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "tags": [
+        "roundoff",
+        "permutation"
+      ],
+      "expected": {
+        "sign": -1,
+        "value": -1.0,
+        "path": "adaptive",
+        "naive": -1.0,
+        "fma": -1.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "-1",
+        "exactDenominator": "1"
+      }
+    },
+    {
+      "id": "cancellation-n27-qpr",
+      "title": "Перестановка qpr",
+      "description": "Математические симметрии не обязаны выполняться у наивного f64.",
+      "p": {
+        "x": 134217728.0,
+        "y": 134217727.0
+      },
+      "q": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "r": {
+        "x": 134217729.0,
+        "y": 134217728.0
+      },
+      "tags": [
+        "roundoff",
+        "permutation"
+      ],
+      "expected": {
+        "sign": -1,
+        "value": -1.0,
+        "path": "fast",
+        "naive": -1.0,
+        "fma": -1.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "-1",
+        "exactDenominator": "1"
+      }
+    },
+    {
+      "id": "unit-scale-n27",
+      "title": "Масштаб около единицы",
+      "description": "Точное масштабирование на2^-27 сохраняет знак и умножает D на2^-54.",
+      "p": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "q": {
+        "x": 1.0,
+        "y": 0.9999999925494194
+      },
+      "r": {
+        "x": 1.0000000074505806,
+        "y": 1.0
+      },
+      "tags": [
+        "roundoff",
+        "scaling"
+      ],
+      "expected": {
+        "sign": 1,
+        "value": 5.551115123125783e-17,
+        "path": "fast",
+        "naive": 0.0,
+        "fma": 0.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "1",
+        "exactDenominator": "18014398509481984"
+      }
+    },
+    {
+      "id": "adaptive-near-line",
+      "title": "Адаптивная ветвь",
+      "description": "r_y — следующий binary64 после0.5; быстрый фильтр не удостоверяет знак.",
+      "p": {
+        "x": 12.0,
+        "y": 12.0
+      },
+      "q": {
+        "x": 24.0,
+        "y": 24.0
+      },
+      "r": {
+        "x": 0.5,
+        "y": 0.5000000000000001
+      },
+      "tags": [
+        "adaptive",
+        "nextafter"
+      ],
+      "expected": {
+        "sign": 1,
+        "value": 1.3322676295501878e-15,
+        "path": "adaptive",
+        "naive": 0.0,
+        "fma": 0.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "3",
+        "exactDenominator": "2251799813685248"
+      }
+    },
+    {
+      "id": "third-stored-f64",
+      "title": "Округлённая треть",
+      "description": "q=(1,3), r=(RN(1/3),1): exact stored D=2^-54, хотя исходная рациональная конструкция коллинеарна.",
+      "p": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "q": {
+        "x": 1.0,
+        "y": 3.0
+      },
+      "r": {
+        "x": 0.3333333333333333,
+        "y": 1.0
+      },
+      "tags": [
+        "input-rounding",
+        "construction"
+      ],
+      "expected": {
+        "sign": 1,
+        "value": 5.551115123125783e-17,
+        "path": "adaptive",
+        "naive": 0.0,
+        "fma": 0.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "1",
+        "exactDenominator": "18014398509481984"
+      }
+    },
+    {
+      "id": "third-stored-f64-mirror",
+      "title": "Округлённая треть: отражение",
+      "description": "Перестановка осей меняет знак на-2^-54.",
+      "p": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "q": {
+        "x": 3.0,
+        "y": 1.0
+      },
+      "r": {
+        "x": 1.0,
+        "y": 0.3333333333333333
+      },
+      "tags": [
+        "input-rounding",
+        "construction",
+        "reflection"
+      ],
+      "expected": {
+        "sign": -1,
+        "value": -5.551115123125783e-17,
+        "path": "adaptive",
+        "naive": 0.0,
+        "fma": -5.551115123125783e-17,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "-1",
+        "exactDenominator": "18014398509481984"
+      }
+    },
+    {
+      "id": "robust-value-not-area",
+      "title": "Знак и величина",
+      "description": "Точный D=134217727; robust carrier=134217728. Это не API площади.",
+      "p": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "q": {
+        "x": 134217728.0,
+        "y": 134217729.0
+      },
+      "r": {
+        "x": -134217727.0,
+        "y": -134217727.0
+      },
+      "tags": [
+        "contract",
+        "magnitude"
+      ],
+      "expected": {
+        "sign": 1,
+        "value": 134217728.0,
+        "path": "fast",
+        "naive": 134217728.0,
+        "fma": 134217728.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "134217727",
+        "exactDenominator": "1"
+      }
+    },
+    {
+      "id": "fma-collinear",
+      "title": "Одной FMA недостаточно",
+      "description": "r=2q, точный D=0, наивный D=0, одна FMA даёт-2.",
+      "p": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "q": {
+        "x": 134217729.0,
+        "y": 134217727.0
+      },
+      "r": {
+        "x": 268435458.0,
+        "y": 268435454.0
+      },
+      "tags": [
+        "fma",
+        "collinear"
+      ],
+      "expected": {
+        "sign": 0,
+        "value": 0.0,
+        "path": "adaptive",
+        "naive": 0.0,
+        "fma": -2.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "0",
+        "exactDenominator": "1"
+      }
+    },
+    {
+      "id": "i32-corners",
+      "title": "Все координаты i32",
+      "description": "Полный i32 безопасен в i128; D=(2^32-1)^2.",
+      "p": {
+        "x": -2147483648.0,
+        "y": -2147483648.0
+      },
+      "q": {
+        "x": 2147483647.0,
+        "y": -2147483648.0
+      },
+      "r": {
+        "x": -2147483648.0,
+        "y": 2147483647.0
+      },
+      "tags": [
+        "integers"
+      ],
+      "expected": {
+        "sign": 1,
+        "value": 1.8446744065119617e+19,
+        "path": "fast",
+        "naive": 1.8446744065119617e+19,
+        "fma": 1.8446744065119617e+19,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "18446744065119617025",
+        "exactDenominator": "1"
+      }
+    },
+    {
+      "id": "underflow",
+      "title": "Underflow",
+      "description": "D положителен, хотя произведение1e-200·1e-200 исчезает в f64.",
+      "p": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "q": {
+        "x": 1e-200,
+        "y": 0.0
+      },
+      "r": {
+        "x": 0.0,
+        "y": 1e-200
+      },
+      "tags": [
+        "fallback",
+        "underflow"
+      ],
+      "expected": {
+        "sign": 1,
+        "value": null,
+        "path": "exact-fallback",
+        "naive": 0.0,
+        "fma": 0.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "2970939442134968069332467635641",
+        "exactDenominator": "29709394421349681756905405205037586945354674513912105456990149419762540397671940778635883047714723700728034044609018752580415440512016810013465897133206448300711141298321469941942634945325767773765421229628542537582252150006480921810886453035790547064356084841643824896876723654308149038286624561491907987580592908849198747021761397708460162416672701998639294621902395908857155973689670912922569526518216726075721818986257605197824"
+      }
+    },
+    {
+      "id": "overflow",
+      "title": "Overflow",
+      "description": "Finite входы1e200, но их произведение переполняется; точный знак остаётся доступен.",
+      "p": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "q": {
+        "x": 1e+200,
+        "y": 0.0
+      },
+      "r": {
+        "x": 0.0,
+        "y": 1e+200
+      },
+      "tags": [
+        "fallback",
+        "overflow"
+      ],
+      "expected": {
+        "sign": 1,
+        "value": null,
+        "path": "exact-fallback",
+        "naive": null,
+        "fma": null,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "9999999999999999394662444250207242350328975537437122472339781620627054208687723630273803080019321330542305583946752893233248807023279528544321615522160248929124666144096269561533145561164738489983397621092322208138630994725213747351190385096618755256077267472586468217736468683611398422884121732612670396695303894425945224331154483477963396905445761715933439520020822843337114038314499908946523848704",
+        "exactDenominator": "1"
+      }
+    },
+    {
+      "id": "subnormal",
+      "title": "Минимальный subnormal",
+      "description": "Оба ненулевых входа равны2^-1074, точный D=2^-2148.",
+      "p": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "q": {
+        "x": 5e-324,
+        "y": 0.0
+      },
+      "r": {
+        "x": 0.0,
+        "y": 5e-324
+      },
+      "tags": [
+        "fallback",
+        "subnormal"
+      ],
+      "expected": {
+        "sign": 1,
+        "value": null,
+        "path": "exact-fallback",
+        "naive": 0.0,
+        "fma": 0.0,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "1",
+        "exactDenominator": "40966672143876732145176228848043091143928566425868314369800638377010779053124493714260960149070292229477000187962034707314131344279013990700557084216067703100110397626915930050017669416781158249744236172365003101763600273594402063864722325201532144604115521818460662623935143647469165084514879475815880467163982182410113805509643338164835839186040845030529294117697218294439255325218264815180040054295920900280527835303063728875285777248462704511695944824230554347848626506942611938335291999257755662113691788246053880398723321865319809478918081631431889557552749507834196358292243660837246218506196446294893757162080795972525602568587162635206656"
+      }
+    },
+    {
+      "id": "overflow-differences",
+      "title": "Переполнение разностей",
+      "description": "Разность двух конечных координат тоже может не помещаться в f64.",
+      "p": {
+        "x": -1.7976931348623157e+308,
+        "y": -1.7976931348623157e+308
+      },
+      "q": {
+        "x": 1.7976931348623157e+308,
+        "y": -1.7976931348623157e+308
+      },
+      "r": {
+        "x": -1.7976931348623157e+308,
+        "y": 1.7976931348623157e+308
+      },
+      "tags": [
+        "fallback",
+        "overflow"
+      ],
+      "expected": {
+        "sign": 1,
+        "value": null,
+        "path": "exact-fallback",
+        "naive": null,
+        "fma": null,
+        "degenerate": false,
+        "onSegment": false,
+        "exactNumerator": "129268024285244000499592124898318295372362846695288149682063545913171295979972554697927850024923172233008901748317510083645561745291609365258564944359985421459186767818388295413247172146183885170278581539608534463196192050778093643067292132745744313545135922475425637658909020643459765632719142692436283057021622550848975704424751310478724415063923358771170714266406977845864256644011298418727286621795573474259887951808123744150474274281611123940795063485467649177095914976003471214071378047842655082046857585967333959108784157514458360037401207373636390911467318637002521524370620774331633584375823770420144238493696",
+        "exactDenominator": "1"
+      }
+    }
+  ],
+  "invalidCases": [
+    {
+      "id": "nan",
+      "p": {
+        "x": "NaN",
+        "y": 0
+      },
+      "q": {
+        "x": 1,
+        "y": 0
+      },
+      "r": {
+        "x": 0,
+        "y": 1
+      },
+      "expectedError": "NonFiniteInput"
+    },
+    {
+      "id": "infinity",
+      "p": {
+        "x": "Infinity",
+        "y": 0
+      },
+      "q": {
+        "x": 1,
+        "y": 0
+      },
+      "r": {
+        "x": 0,
+        "y": 1
+      },
+      "expectedError": "NonFiniteInput"
+    }
+  ]
+}

@@ -28,6 +28,20 @@
       <h3 id="foundation-title"><a href="geometry-dot-product.html">Что измеряет скалярное произведение?</a></h3>
       <p>Поверните вектор и проследите, как меняется его проекция. Затем тем же способом измерьте превышение гребня над линией визирования.</p></div>
     </article>
+    <article class="article-list-item" aria-labelledby="orientation-title">
+      <span class="article-number">02</span>
+      <div><p class="eyebrow">ГЕОМЕТРИЧЕСКИЕ ОСНОВЫ</p>
+<h3 id="orientation-title"><a href="geometry-orientation.html">С какой стороны от прямой находится точка?</a></h3>
+      <p>Нормаль, определитель, площадь и расстояние. Передвигайте точки, проверяйте повороты выпуклой оболочки и положение вершины относительно LOS.</p>
+      <a href="geometry-orientation.html#orientation-geometry-experiment">Исследовать ориентацию</a></div>
+    </article>
+    <article class="article-list-item" aria-labelledby="robust-title">
+      <span class="article-number">03</span>
+      <div><p class="eyebrow">ГЕОМЕТРИЧЕСКИЕ ОСНОВЫ · ЧИСЛЕННЫЕ МЕТОДЫ</p>
+<h3 id="robust-title"><a href="geometry-robust-predicates.html">Почему точная формула ошибается в программе?</a></h3>
+      <p>Воспроизведите потерю знака и сравните наивную формулу с точным эталоном. Разбираем фильтры, адаптивную арифметику и работающий Rust/WASM-предикат.</p>
+      <a href="geometry-robust-predicates.html#orientation-numerics-experiment">Открыть численный микроскоп</a></div>
+    </article>
   </section>
   <aside class="home-sidebar">
     <p class="eyebrow">ИНТЕРАКТИВ</p>

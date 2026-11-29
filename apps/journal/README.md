@@ -1,6 +1,6 @@
 # Тулома · журнал
 
-Две научные статьи имеют по одной редактируемой рукописи. Компилятор Typst
+Четыре научные статьи имеют по одной редактируемой рукописи. Компилятор Typst
 экспортирует из неё PDF и HTML с MathML. Страницы используют общий шаблон,
 шрифты и оформление. Интерактивные схемы и лаборатория работают в браузере.
 
@@ -8,6 +8,8 @@
 | --- | --- | --- |
 | [Почему вершина скрывает цель](articles/los.typ) | `dist/los.html` | `dist/pdf/los.pdf` |
 | [Что измеряет скалярное произведение?](articles/geometry-dot-product.typ) | `dist/geometry-dot-product.html` | `dist/pdf/geometry-dot-product.pdf` |
+| [С какой стороны находится точка?](articles/geometry-orientation.typ) | `dist/geometry-orientation.html` | `dist/pdf/geometry-orientation.pdf` |
+| [Почему точная формула ошибается в программе?](articles/geometry-robust-predicates.typ) | `dist/geometry-robust-predicates.html` | `dist/pdf/geometry-robust-predicates.pdf` |
 
 ## Локальная сборка
 
@@ -36,10 +38,12 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 успешной пересборки. Когда в рукописи ошибка, терминал показывает диагностику,
 а в браузере остаётся последнее рабочее издание. Порт меняется флагом `--port`.
 
-Для двух PDF достаточно `./build.sh --pdf-only`. Этот режим обновляет
+Для всех PDF достаточно `./build.sh --pdf-only`. Этот режим обновляет
 `dist/pdf/`, оставляет другие файлы сайта на месте и обходится без загрузки
 браузерной среды. В печатной статье LOS вместо ползунков показаны профиль и
 таблица узлов. Для скалярного произведения приведены два положения вектора.
+В статьях об ориентации вместо интерактивов печатаются векторные схемы с теми
+же исходными данными и ссылками на работающие опыты.
 
 ## Размещение
 
@@ -93,7 +97,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ## Библиография и воспроизводимость
 
 `assets/references/references.bib` и `assets/references/tuloma-numeric.csl`
-общие для двух рукописей. Пример цитаты — `#cite(<katz2024>)`. Индивидуальные
+общие для всех рукописей. Пример цитаты — `#cite(<katz2024>)`. Индивидуальные
 якоря `ref-…`, ссылки на упоминания и скачивание BibTeX сохраняются в HTML.
 Документы издателей и сведения о лицензиях находятся в `assets/papers/`.
 
@@ -102,6 +106,34 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 доступен как `assets/los.py` и работает в Web Worker. Ссылка в лабораторию
 переносит позиции, высоты, шаг выборки и изменения профиля. Проверка ядра
 выполняется командой `python -B -m unittest discover -s packages/tuloma-reference/tests`.
+
+## Опыты с ориентированным определителем
+
+Три самостоятельных Lit-компонента в `assets/orientation.js` показывают сторону
+прямой, потерю знака в binary64 и проверку рельефа относительно луча. Статьи и
+лаборатория используют одинаковые компоненты и `assets/orientation.wasm`,
+собранный из `crates/tuloma-predicates`. Вычисления не требуют Pyodide.
+При недоступном JavaScript сохраняются статические схемы; ошибка загрузки
+WASM показана явно.
+
+Файлы `assets/orientation-cases.json` и независимый Python-эталон служат общими
+тестовыми данными. Скачиваемый архив в `downloads/orientation/` содержит исходники
+Rust, закреплённые зависимости и инструкцию. Для пересборки нужны Rust из
+корневого `rust-toolchain.toml`, target `wasm32-unknown-unknown` и Node.js для
+проверки WASM:
+
+```bash
+rustup target add wasm32-unknown-unknown
+python3 tools/orientation/build.py
+python3 tools/orientation/generate-cases.py --check
+python3 tools/orientation/verify.py
+./build.sh
+python3 tools/journal/check.py
+```
+
+`tools/journal/build-orientation.py` воспроизводит три SVG для печати и
+статического отображения. Контракт, арифметические предпосылки и границы
+точности: [orientation-api.md](../../docs/orientation-api.md).
 
 ## Фирменный знак B4
 

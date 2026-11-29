@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/tuloma-los", "packages/tuloma"]
+members = ["crates/tuloma-los", "crates/tuloma-predicates", "packages/tuloma"]
 resolver = "2"
 
 [workspace.package]

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "rustToolchain": "1.99.1",
+  "target": "wasm32-unknown-unknown",
+  "robustVersion": "1.2.0",
+  "numBigintVersion": "0.4.6",
+  "profile": {
+    "minNonzeroMagnitude": "2^-100",
+    "maxMagnitude": "2^100",
+    "outside": "exact dyadic BigInt"
+  },
+  "wasmSha256": "0ac648f5abfca1a5f9a120f695b28472294c0d07ef7b5ac1005d52b137463716",
+  "sourceSha256": "fd6055f3722d56e3939431814d50dbe996cdb88e7ce4b22bfc8ffdb1f38d5774",
+  "cargoLockSha256": "6e3d712b5328fcd37c98ca710fbe47c0700c7e8aac1f8ba8d93615edfc179530",
+  "fixturesSha256": "30b4b55dd6aaa3101fd0252a81fee13cca21e2af0c7addc1fb196e423b73b171",
+  "rustFlags": "",
+  "downloadSha256": {
+    "README.md": "b088720d86126e9f2802eeb8eaf04e2a583a0f2d6473e2721c2f869ce5c84524",
+    "cases.json": "30b4b55dd6aaa3101fd0252a81fee13cca21e2af0c7addc1fb196e423b73b171",
+    "orientation.py": "1dd072b95e7925a25090993597a90501c37d21adfd4d4add05284d504204ce5f",
+    "rust-src.zip": "82dc17c9e7a657bfc32658d3aeb644db2e5b900a1a0b9266172e83d03208b152"
+  }
+}

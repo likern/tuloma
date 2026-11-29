@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" role="img">
+<title>Вершина над линией визирования</title><desc>A=(0,2), B=(80,10), R=(40,12). Высота LOS при40 равна6, превышение6, определитель480.</desc>
+<defs><marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2f5d8a"/></marker>
+<marker id="arrow-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#27644c"/></marker></defs>
+<rect width="900" height="480" fill="#faf7f2"/>
+<path d="M60 375 L220 315 L380 135 L500 315 L700 375 L820 215L820 375H60Z" fill="#ded6c6" opacity=".65"/>
+<path d="M60 375 L220 315 L380 135 L500 315 L700 375 L820 215" fill="none" stroke="#5e5a54" stroke-width="2.5"/>
+<line x1="60" y1="375" x2="820" y2="375" stroke="#d6d0c6" stroke-width="0.7"/>
+<text x="43" y="380" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="end">0</text>
+<line x1="60" y1="315" x2="820" y2="315" stroke="#d6d0c6" stroke-width="0.7"/>
+<text x="43" y="320" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="end">3</text>
+<line x1="60" y1="255" x2="820" y2="255" stroke="#d6d0c6" stroke-width="0.7"/>
+<text x="43" y="260" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="end">6</text>
+<line x1="60" y1="195" x2="820" y2="195" stroke="#d6d0c6" stroke-width="0.7"/>
+<text x="43" y="200" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="end">9</text>
+<line x1="60" y1="135" x2="820" y2="135" stroke="#d6d0c6" stroke-width="0.7"/>
+<text x="43" y="140" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="end">12</text>
+<line x1="60" y1="75" x2="820" y2="75" stroke="#d6d0c6" stroke-width="0.7"/>
+<text x="43" y="80" font-family="PT Sans, sans-serif" font-size="14" fill="#5e5a54" font-weight="normal" text-anchor="end">15</text>
+<line x1="60" y1="375" x2="840" y2="375" stroke="#5e5a54" stroke-width="1.5"/>
+<line x1="60" y1="375" x2="60" y2="55" stroke="#5e5a54" stroke-width="1.5"/>
+<line x1="60" y1="335" x2="700" y2="175" stroke="#2f5d8a" stroke-width="3" marker-end="url(#arrow-blue)"/>
+<line x1="700" y1="175" x2="820" y2="145.0" stroke="#2f5d8a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<line x1="700" y1="375" x2="700" y2="75" stroke="#a3472b" stroke-width="1" stroke-dasharray="6 5"/>
+<line x1="380" y1="255" x2="380" y2="135" stroke="#a3472b" stroke-width="3"/>
+<circle cx="60" cy="335" r="5.5" fill="#2f5d8a"/>
+<text x="70" y="323" font-family="PT Sans, sans-serif" font-size="18" fill="#2f5d8a" font-weight="bold" text-anchor="start">A</text>
+<circle cx="700" cy="175" r="5.5" fill="#2f5d8a"/>
+<text x="710" y="163" font-family="PT Sans, sans-serif" font-size="18" fill="#2f5d8a" font-weight="bold" text-anchor="start">B</text>
+<circle cx="380" cy="135" r="5.5" fill="#a3472b"/>
+<text x="390" y="123" font-family="PT Sans, sans-serif" font-size="18" fill="#a3472b" font-weight="bold" text-anchor="start">R</text>
+<circle cx="380" cy="255" r="5.5" fill="#2f5d8a"/>
+<text x="392" y="277" font-family="PT Sans, sans-serif" font-size="18" fill="#2f5d8a" font-weight="bold" text-anchor="start">Q</text>
+<text x="395" y="195" font-family="PT Sans, sans-serif" font-size="22" fill="#a3472b" font-weight="bold" text-anchor="start">+6 м</text>
+<text x="60" y="399" font-family="PT Sans, sans-serif" font-size="15" fill="#5e5a54" font-weight="normal" text-anchor="middle">0</text>
+<text x="220" y="399" font-family="PT Sans, sans-serif" font-size="15" fill="#5e5a54" font-weight="normal" text-anchor="middle">20</text>
+<text x="380" y="399" font-family="PT Sans, sans-serif" font-size="15" fill="#5e5a54" font-weight="normal" text-anchor="middle">40</text>
+<text x="540" y="399" font-family="PT Sans, sans-serif" font-size="15" fill="#5e5a54" font-weight="normal" text-anchor="middle">60</text>
+<text x="700" y="399" font-family="PT Sans, sans-serif" font-size="15" fill="#5e5a54" font-weight="normal" text-anchor="middle">80</text>
+<text x="847" y="385" font-family="PT Sans, sans-serif" font-size="16" fill="#24282a" font-weight="normal" text-anchor="start">s, м</text>
+<text x="31" y="42" font-family="PT Sans, sans-serif" font-size="16" fill="#24282a" font-weight="normal" text-anchor="start">h, м</text>
+<text x="86" y="39" font-family="PT Sans, sans-serif" font-size="23" fill="#a3472b" font-weight="bold" text-anchor="start">D = 80 · (12 − 6) = 480 м² &gt; 0</text>
+<text x="60" y="436" font-family="PT Sans, sans-serif" font-size="18" fill="#24282a" font-weight="normal" text-anchor="start">Проверяем только интервал A–B. Рельеф за целью в эту проверку не входит.</text>
+<text x="60" y="465" font-family="PT Sans, sans-serif" font-size="16" fill="#5e5a54" font-weight="normal" text-anchor="start">Вертикальный масштаб увеличен; расстояния вычисляются в исходных метрических координатах.</text>
+</svg>
