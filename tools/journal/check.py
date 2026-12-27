@@ -3,7 +3,10 @@ import hashlib
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+import os
 import re
+import subprocess
+import sys
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,7 +43,7 @@ class Page(HTMLParser):
 def main():
     pages = {p.name: Page(p) for p in DIST.glob("*.html")}
     expected = {"index.html", "los.html", "geometry-dot-product.html", "geometry-orientation.html",
-                "geometry-robust-predicates.html", "laboratory.html", "rust-smoke.html"}
+                "geometry-robust-predicates.html", "geometry-conics.html", "laboratory.html", "rust-smoke.html"}
     assert expected <= pages.keys()
     # Public font URLs/preloads must agree with the verified content hashes.
     # This catches a valid-looking stylesheet that still downloads old TTFs,
@@ -94,6 +97,18 @@ def main():
     assert "assets/papers/katz-saban-sharir-2024.pdf" in pages["los.html"].links
     assert "assets/papers/ledoux-2026-visibility.pdf" in pages["los.html"].links
     assert (DIST / "assets/los.py").read_bytes() == (ROOT / "packages/tuloma-reference/src/tuloma_reference/los.py").read_bytes()
+
+    assert "geometry-conics.html" in pages["index.html"].links
+    assert "conics" in pages["laboratory.html"].ids
+    for slug in ("geometry-conics", "laboratory"):
+        page = pages[slug + ".html"]
+        assert "tuloma-conic-lab" in page.tags
+        assert {"assets/conics.js", "assets/figures/conics.svg", "assets/conics.py"} <= set(page.links)
+    assert (DIST / "assets/conics.py").read_bytes() == (ROOT / "packages/tuloma-reference/src/tuloma_reference/conics.py").read_bytes()
+    for name in ("conics-kernel.js", "conics.js"):
+        assert (DIST / "assets" / name).read_bytes() == (ROOT / "apps/journal/assets" / name).read_bytes()
+    subprocess.run(["node", str(ROOT / "tools/journal/test-conics.mjs")],
+                   env={**os.environ, "PYTHON": sys.executable}, check=True)
 
     # Published examples must use the kernel and exact fixtures built from this
     # source state. These hashes detect an accidentally stale copied WASM asset.

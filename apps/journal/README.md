@@ -1,6 +1,6 @@
 # Тулома · журнал
 
-Четыре научные статьи имеют по одной редактируемой рукописи. Компилятор Typst
+У каждой из пяти статей одна редактируемая рукопись. Компилятор Typst
 экспортирует из неё PDF и HTML с MathML. Страницы используют общий шаблон,
 шрифты и оформление. Интерактивные схемы и лаборатория работают в браузере.
 
@@ -10,11 +10,12 @@
 | [Что измеряет скалярное произведение?](articles/geometry-dot-product.typ) | `dist/geometry-dot-product.html` | `dist/pdf/geometry-dot-product.pdf` |
 | [С какой стороны находится точка?](articles/geometry-orientation.typ) | `dist/geometry-orientation.html` | `dist/pdf/geometry-orientation.pdf` |
 | [Почему точная формула ошибается в программе?](articles/geometry-robust-predicates.typ) | `dist/geometry-robust-predicates.html` | `dist/pdf/geometry-robust-predicates.pdf` |
+| [Как найти все рациональные точки коники?](articles/geometry-conics.typ) | `dist/geometry-conics.html` | `dist/pdf/geometry-conics.pdf` |
 
 ## Локальная сборка
 
 Все команды выполняются из корня монорепозитория. Нужны Python 3.12, NumPy
-2.3.5 и Typst CLI 0.15.1 в PATH. Версия Typst зафиксирована из-за
+2.3.5, Node.js 24 и Typst CLI 0.15.1 в PATH. Версия Typst зафиксирована из-за
 экспериментального статуса HTML-экспорта. Параметром `--typst /path/to/typst`
 можно выбрать отдельную установку. [Скачать Typst](https://github.com/typst/typst/releases/tag/v0.15.1) · [HTML в Typst](https://typst.app/docs/reference/html/)
 
@@ -22,6 +23,7 @@
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r tools/journal/requirements.txt
+npm ci --ignore-scripts --no-audit --prefix tools/journal/ssr
 typst --version
 ./build.sh
 python tools/journal/check.py
@@ -106,6 +108,39 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 доступен как `assets/los.py` и работает в Web Worker. Ссылка в лабораторию
 переносит позиции, высоты, шаг выборки и изменения профиля. Проверка ядра
 выполняется командой `python -B -m unittest discover -s packages/tuloma-reference/tests`.
+
+## Рациональные точки коник
+
+[Статья](http://127.0.0.1:8000/geometry-conics.html#conics-lab) и
+[лаборатория](http://127.0.0.1:8000/laboratory.html#conics) используют один
+`tuloma-conic-lab`. Выберите кривую, перетащите прямую или задайте точный
+наклон. Для обратной задачи введите `X, Y, Z`. При `Z = 1` допускаются дроби
+вида `-3/5`. На ввод отведено до 48 цифр на числитель и знаменатель.
+Для проверки предельных случаев сравните гиперболу при `t = 1`, `1 + 2⁻⁵⁴`
+(отдельная кнопка) и `∞`. Раскройте панель классификации для проверки
+произвольных целых коэффициентов, в том числе вырожденных уравнений.
+
+В `assets/conics-kernel.js` направление `[u:v]` означает `t = v/u`.
+Однородные координаты вычисляются с BigInt. Первый ненулевой компонент
+сокращённой тройки положителен, поэтому Z может быть отрицательным.
+Числа binary64 нужны для SVG и отдельной проверки коллинеарности
+через существующий Rust/WASM-предикат. Печатная версия и браузер без
+JavaScript показывают исходное построение при `t = 1/2`.
+
+Сборка копирует эталон из `packages/tuloma-reference` в `dist/assets/conics.py`.
+Этот файл работает отдельно со стандартной библиотекой Python. Кнопка
+«Запустить Python» проверяет текущее построение через Pyodide в Web Worker.
+
+```bash
+python -B -m unittest discover -s packages/tuloma-reference/tests
+python packages/tuloma-reference/src/tuloma_reference/conics.py
+node tools/journal/test-conics.mjs
+```
+
+Для дополнительной проверки готового `dist/` в браузере установите
+`python -m pip install playwright`, выполните `python -m playwright install chromium`
+и запустите `python tests/browser/conics.py`. Можно указать путь к установленному
+Chromium переменной `CHROMIUM`.
 
 ## Опыты с ориентированным определителем
 

@@ -42,6 +42,13 @@
       <p>Воспроизведите потерю знака и сравните наивную формулу с точным эталоном. Разбираем фильтры, адаптивную арифметику и работающий Rust/WASM-предикат.</p>
       <a href="geometry-robust-predicates.html#orientation-numerics-experiment">Открыть численный микроскоп</a></div>
     </article>
+    <article class="article-list-item" aria-labelledby="conics-title">
+      <span class="article-number">04</span>
+      <div><p class="eyebrow">ГЕОМЕТРИЧЕСКИЕ ОСНОВЫ · АЛГЕБРАИЧЕСКАЯ ГЕОМЕТРИЯ</p>
+      <h3 id="conics-title"><a href="geometry-conics.html">Как найти все рациональные точки коники?</a></h3>
+      <p>Проведите секущую через известную точку и восстановите наклон по второму пересечению. Разберитесь, когда вторую точку нужно искать на бесконечности.</p>
+      <a href="laboratory.html#conics">Построить секущую</a></div>
+    </article>
   </section>
   <aside class="home-sidebar">
     <p class="eyebrow">ИНТЕРАКТИВ</p>

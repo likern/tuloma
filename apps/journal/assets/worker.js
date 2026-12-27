@@ -5,21 +5,27 @@ const releases = [
 ];
 
 let runtime;
-importScripts(new URL('./load-tuloma.js', self.location.href).href);
+// The conics worker only needs Python's standard library.
+const conics = self.name === 'tuloma-conics';
+if (!conics) importScripts(new URL('./load-tuloma.js', self.location.href).href);
 
 async function initialize() {
-  const source = await fetch(new URL('./los.py', self.location.href));
-  if (!source.ok) throw new Error('Не удалось загрузить исходник LOS.');
+  const filename = conics ? 'conics.py' : 'los.py';
+  const source = await fetch(new URL(filename, self.location.href));
+  if (!source.ok) throw new Error(`Не удалось загрузить ${filename}.`);
   const pythonSource = await source.text();
   let lastError;
   for (const indexURL of releases) {
     try {
       importScripts(indexURL + 'pyodide.js');
       const py = await self.loadPyodide({ indexURL });
-      await py.loadPackage('numpy');
-      await self.loadTulomaNative(py, {optional: true});
-      py.FS.writeFile('/home/pyodide/los.py', pythonSource);
-      py.runPython('import sys\nsys.path.insert(0, "/home/pyodide")\nfrom los import profile_los, compare_profile_los');
+      py.FS.writeFile('/home/pyodide/' + filename, pythonSource);
+      py.runPython('import sys\nsys.path.insert(0, "/home/pyodide")');
+      if (!conics) {
+        await py.loadPackage('numpy');
+        await self.loadTulomaNative(py, {optional: true});
+        py.runPython('from los import profile_los, compare_profile_los');
+      }
       return py;
     } catch (error) {
       lastError = error;

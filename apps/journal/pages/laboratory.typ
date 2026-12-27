@@ -1,9 +1,10 @@
 #import "/layout/site.typ": tag, site-page
 #import "/layout/components.typ": widget
 #import "/layout/orientation.typ": experiment
+#import "/layout/conics.typ": conic-lab
 #let title = "Линия визирования"
 #let description = "Изменяйте положения наблюдателя и цели, высоты вершин и шаг выборки."
-#site-page("laboratory", "laboratory", title, description, scripts: ("main", "orientation"), {
+#site-page("laboratory", "laboratory", title, description, scripts: ("main", "orientation", "conics"), {
   html.header(class: "laboratory-header", html.div(
     tag("p", class: "eyebrow")[ЛАБОРАТОРИЯ · ЭКСПЕРИМЕНТ 01] + html.h1(title) + tag("p", class: "lede", description)) +
     tag("a", id: "back-article", class: "text-arrow", href: "los.html#experiment")[← К статье])
@@ -18,6 +19,12 @@
     html.h3[Вершина относительно LOS]
     experiment("los")[Перемещайте вершину и границу проверяемого интервала. Касание и неизвестный участок имеют отдельный смысл.]
     html.p[tag("a", href: "geometry-orientation.html")[Читать об ориентации] + [ · ] + tag("a", href: "geometry-robust-predicates.html")[Читать о численной надёжности]]
+  })
+  html.section(class: "orientation-laboratory", {
+    html.h2(id: "conics")[Рациональные точки коник]
+    html.p[Поверните прямую через известную точку. Сравните, что происходит при одном и том же наклоне на разных кривых.]
+    conic-lab()
+    html.p(tag("a", href: "geometry-conics.html")[Читать статью о параметризации коник])
   })
   html.div(class: "laboratory-notes", {
     html.h2(id: "границы-модели")[Границы модели]
