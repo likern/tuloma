@@ -38,6 +38,7 @@ def prepare(work):
     shutil.copytree(SITE, work, ignore=shutil.ignore_patterns("dist", "__pycache__"))
     shutil.copy2(REFERENCE / "tuloma_reference/los.py", work / "assets/los.py")
     shutil.copy2(REFERENCE / "tuloma_reference/orientation.py", work / "assets/orientation.py")
+    shutil.copy2(REFERENCE / "tuloma_reference/conics.py", work / "assets/conics.py")
     path = work / "assets/examples.json"
     examples = json.loads(path.read_text())
     examples.update(x=X.tolist(), z=Z.tolist())

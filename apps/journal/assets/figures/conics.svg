@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 320" width="810" height="320">
+  <title>Точка окружности с рациональными координатами</title>
+  <desc>Секущая через P с наклоном одна вторая проходит через R. Горизонтальный шаг 8/5, вертикальный шаг 4/5.</desc>
+  <rect width="810" height="320" fill="#faf7f2"/>
+  <g fill="none" stroke="#ded9ce">
+    <path d="M50 10V310M110 10V310M170 10V310M290 10V310M350 10V310M410 10V310M18 40H442M18 100H442M18 220H442M18 280H442"/>
+    <path d="M18 160H442l-8 -4m8 4l-8 4M230 310V10l-4 8m4-8l4 8" stroke="#757879" stroke-width="1.4"/>
+    <path d="M110 160H302V64Z" fill="#f4e4d9" stroke="#a3472b" stroke-dasharray="5 4"/>
+    <path d="M292 160V150H302" stroke="#a3472b"/>
+    <circle cx="230" cy="160" r="120" stroke="#2f5d8a" stroke-width="3"/>
+    <path d="M18 206L410 10" stroke="#a3472b" stroke-width="2.7"/>
+    <path d="M462 32V288"/>
+  </g>
+  <g stroke="#faf7f2" stroke-width="3">
+    <circle cx="110" cy="160" r="7.5" fill="#2f5d8a"/>
+    <circle cx="302" cy="64" r="7.5" fill="#a3472b"/>
+  </g>
+  <g font-family="PT Serif" font-size="20" fill="#22262b">
+    <text x="426" y="184">x</text><text x="243" y="26">y</text>
+    <text x="85" y="146" fill="#2f5d8a">P</text><text x="320" y="85" fill="#a3472b">R</text>
+    <text x="166" y="187">8/5</text><text x="309" y="126">4/5</text>
+    <text x="502" y="59" fill="#2f5d8a">P = (−1, 0)</text>
+    <text x="502" y="101">y = t (x + 1)</text>
+    <text x="502" y="143">t = (4/5) / (8/5) = 1/2</text>
+    <text x="502" y="206" fill="#a3472b" font-size="26">R = (3/5, 4/5)</text>
+    <text x="502" y="252">[X : Y : Z] = [3 : 4 : 5]</text>
+  </g>
+</svg>
